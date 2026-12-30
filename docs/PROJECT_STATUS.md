@@ -79,6 +79,6 @@ All existing product information and images were declared sample content by the 
 - Verified that all 14 referenced showcase image files exist in `public/`.
 - Visual review and temporary preview deployment are intentionally deferred until the owner completes the technical phase and requests visual review.
 - Added automated unit coverage for category filtering, Persian and English search, whitespace normalization, and combined filters.
-- CI runs the dependency vulnerability audit, unit tests, TypeScript validation, and production build.
+- CI runs a full-severity dependency vulnerability audit, unit tests, TypeScript validation, and production build using the committed lockfile.
 - The first audit detected vulnerable Vite/Vitest and transitive tar/tinypool packages; Vite and Vitest were upgraded to patched release lines and the audit remains a blocking CI check until verified clean.
-- A committed npm lockfile is still outstanding; CI currently uses `npm install` and does not enable npm dependency caching.
+- A committed npm lockfile is now present; CI uses `npm ci` with npm caching for reproducible installs.
