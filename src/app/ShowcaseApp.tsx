@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowUpLeft, Menu, X, Search,
   ChevronDown, Package, Layers, Image as ImageIcon, MessageCircle,
@@ -55,6 +55,17 @@ export default function ShowcaseApp() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
+  useEffect(() => {
+    if (!menuOpen && !selectedProduct) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      setSelectedProduct(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen, selectedProduct]);
+
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("fa");
     return products.filter((product) => {
@@ -92,20 +103,20 @@ export default function ShowcaseApp() {
           </nav>
 
           <div className="flex items-center gap-1">
-            <button onClick={() => setSearchOpen((open) => !open)} className="p-2.5 text-white/65 transition-colors hover:text-[#FFD100]" aria-label="جستجو">
+            <button onClick={() => { setSearchOpen((open) => !open); if (!searchOpen) scrollTo("products"); }} className="p-2.5 text-white/65 transition-colors hover:text-[#FFD100]" aria-label="جستجو" aria-expanded={searchOpen} aria-controls="product-search-panel">
               <Search className="h-4 w-4" />
             </button>
-            <button onClick={() => setMenuOpen(true)} className="p-2.5 text-white/65 hover:text-white lg:hidden" aria-label="باز کردن منو">
+            <button onClick={() => setMenuOpen(true)} className="p-2.5 text-white/65 hover:text-white lg:hidden" aria-label="باز کردن منو" aria-expanded={menuOpen} aria-controls="mobile-navigation">
               <Menu className="h-5 w-5" />
             </button>
           </div>
         </div>
         {searchOpen && (
-          <div className="mx-auto max-w-7xl px-5 pb-4 lg:px-10">
+          <div id="product-search-panel" className="mx-auto max-w-7xl px-5 pb-4 lg:px-10">
             <input
               autoFocus
               value={searchQuery}
-              onChange={(event) => { setSearchQuery(event.target.value); scrollTo("products"); }}
+              onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="جستجوی محصول..."
               aria-label="جستجوی محصولات"
               className="w-full border border-white/10 bg-[#151515] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-[#FFD100]"
@@ -116,7 +127,7 @@ export default function ShowcaseApp() {
 
       <AnimatePresence>
         {menuOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex flex-col bg-[#0A0A0A] p-7 pt-12 lg:hidden">
+          <motion.div id="mobile-navigation" role="dialog" aria-modal="true" aria-label="منوی اصلی" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex flex-col bg-[#0A0A0A] p-7 pt-12 lg:hidden">
             <div className="mb-16 flex items-center justify-between">
               <span className="text-xl tracking-widest" style={{ fontFamily: "'Anton', sans-serif" }}>SKATE SHOP</span>
               <button onClick={() => setMenuOpen(false)} className="p-2 text-white/70" aria-label="بستن منو"><X className="h-6 w-6" /></button>
