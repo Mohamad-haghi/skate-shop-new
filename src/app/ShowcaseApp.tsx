@@ -135,15 +135,15 @@ export default function ShowcaseApp() {
 
           <nav className="hidden items-center gap-7 lg:flex">
             {[["home", "خانه"], ["products", "محصولات"], ["gallery", "گالری"], ["about", "درباره ما"], ["contact", "تماس"]].map(([id, label]) => (
-              <button key={id} onClick={() => scrollTo(id)} className="text-sm text-white/55 transition-colors hover:text-[#FFD100]">{label}</button>
+              <button key={id} onClick={() => scrollTo(id)} className="text-sm text-white/55 motion-safe:transition-colors hover:text-[#FFD100]">{label}</button>
             ))}
           </nav>
 
           <div className="flex items-center gap-1">
-            <button onClick={() => { setSearchOpen((open) => !open); if (!searchOpen) scrollTo("products"); }} className="p-2.5 text-white/65 transition-colors hover:text-[#FFD100]" aria-label="جستجو" aria-expanded={searchOpen} aria-controls="product-search-panel">
+            <button onClick={() => { setSearchOpen((open) => !open); if (!searchOpen) scrollTo("products"); }} className="p-2.5 text-white/65 motion-safe:transition-colors hover:text-[#FFD100]" aria-label="جستجو" aria-expanded={searchOpen} aria-controls={searchOpen ? "product-search-panel" : undefined}>
               <Search className="h-4 w-4" />
             </button>
-            <button onClick={() => setMenuOpen(true)} className="p-2.5 text-white/65 hover:text-white lg:hidden" aria-label="باز کردن منو" aria-expanded={menuOpen} aria-controls="mobile-navigation">
+            <button onClick={() => setMenuOpen(true)} className="p-2.5 text-white/65 hover:text-white lg:hidden" aria-label="باز کردن منو" aria-expanded={menuOpen} aria-controls={menuOpen ? "mobile-navigation" : undefined}>
               <Menu className="h-5 w-5" />
             </button>
           </div>
@@ -197,8 +197,8 @@ export default function ShowcaseApp() {
               ویترینی برای معرفی تجهیزات، پوشاک و لوازم اسکیت‌بورد. محصولات را ببینید، دسته‌بندی‌ها را مرور کنید و با دنیای اسکیت بیشتر آشنا شوید.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button onClick={() => scrollTo("products")} className="bg-[#FFD100] px-7 py-4 text-sm font-bold text-black transition-colors hover:bg-yellow-300">مشاهده محصولات</button>
-              <button onClick={() => scrollTo("gallery")} className="border border-white/25 px-7 py-4 text-sm text-white transition-colors hover:border-[#FFD100] hover:text-[#FFD100]">گالری تصاویر</button>
+              <button onClick={() => scrollTo("products")} className="bg-[#FFD100] px-7 py-4 text-sm font-bold text-black motion-safe:transition-colors hover:bg-yellow-300">مشاهده محصولات</button>
+              <button onClick={() => scrollTo("gallery")} className="border border-white/25 px-7 py-4 text-sm text-white motion-safe:transition-colors hover:border-[#FFD100] hover:text-[#FFD100]">گالری تصاویر</button>
             </div>
             <div className="mt-14 flex flex-wrap gap-x-10 gap-y-3 border-t border-white/10 pt-7 text-xs text-white/45">
               <span className="flex items-center gap-2"><Layers className="h-4 w-4 text-[#FFD100]" /> دسته‌بندی تجهیزات</span>
@@ -208,7 +208,7 @@ export default function ShowcaseApp() {
           </div>
         </div>
         <button onClick={() => scrollTo("products")} className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-white/35" aria-label="رفتن به محصولات">
-          <span className="text-[10px] tracking-widest">اسکرول کنید</span><ChevronDown className="h-4 w-4 animate-bounce" />
+          <span className="text-[10px] tracking-widest">اسکرول کنید</span><ChevronDown className="h-4 w-4 motion-safe:animate-bounce" />
         </button>
       </section>
 
@@ -224,7 +224,7 @@ export default function ShowcaseApp() {
 
           <div className="mb-8 flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: "none" }}>
             {categories.map((category) => (
-              <button key={category.id} onClick={() => setActiveCategory(category.id)} className={`shrink-0 px-4 py-3 text-xs font-bold transition-colors ${activeCategory === category.id ? "bg-[#FFD100] text-black" : "border border-white/10 text-white/55 hover:border-white/30 hover:text-white"}`}>
+              <button key={category.id} onClick={() => setActiveCategory(category.id)} className={`shrink-0 px-4 py-3 text-xs font-bold motion-safe:transition-colors ${activeCategory === category.id ? "bg-[#FFD100] text-black" : "border border-white/10 text-white/55 hover:border-white/30 hover:text-white"}`}>
                 {category.label}
               </button>
             ))}
@@ -240,12 +240,12 @@ export default function ShowcaseApp() {
                 whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={shouldReduceMotion ? { duration: 0 } : { delay: Math.min(index * 0.035, 0.2), duration: 0.35 }}
-                className="group overflow-hidden border border-white/[0.07] bg-[#111] text-right transition-colors hover:border-[#FFD100]/50"
+                className="group overflow-hidden border border-white/[0.07] bg-[#111] text-right motion-safe:transition-colors hover:border-[#FFD100]/50"
               >
                 <div className="relative aspect-[3/4] overflow-hidden bg-[#191919]">
-                  <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
                   <span className="absolute right-3 top-3 bg-[#FFD100] px-2 py-1 text-[10px] font-bold text-black">نمونه</span>
-                  <span className="absolute bottom-3 left-3 flex h-9 w-9 items-center justify-center bg-black/65 text-white transition-colors group-hover:bg-[#FFD100] group-hover:text-black"><ArrowUpLeft className="h-4 w-4" /></span>
+                  <span className="absolute bottom-3 left-3 flex h-9 w-9 items-center justify-center bg-black/65 text-white motion-safe:transition-colors group-hover:bg-[#FFD100] group-hover:text-black"><ArrowUpLeft className="h-4 w-4" /></span>
                 </div>
                 <div className="p-3.5 lg:p-4">
                   <p className="mb-1 text-[10px] tracking-widest text-white/35">{product.nameEn}</p>
@@ -255,7 +255,7 @@ export default function ShowcaseApp() {
               </motion.button>
             ))}
           </div>
-          {filteredProducts.length === 0 && <p className="py-16 text-center text-sm text-white/45">محصولی با این مشخصات پیدا نشد.</p>}
+          {filteredProducts.length === 0 && <p role="status" aria-live="polite" className="py-16 text-center text-sm text-white/45">محصولی با این مشخصات پیدا نشد.</p>}
         </div>
       </section>
 
@@ -268,7 +268,7 @@ export default function ShowcaseApp() {
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:gap-3">
             {gallery.map((image, index) => (
               <div key={image.src} className={`group relative overflow-hidden bg-[#191919] ${index === 0 ? "col-span-2 row-span-2" : ""} ${index === 0 ? "aspect-[1.35]" : "aspect-[1.1]"}`}>
-                <img src={image.src} alt={image.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img src={image.src} alt={image.alt} loading="lazy" className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
                 <span className="absolute bottom-3 right-3 bg-black/65 px-2 py-1 text-[10px] text-white/75">تصویر نمونه</span>
               </div>
             ))}
@@ -287,7 +287,7 @@ export default function ShowcaseApp() {
             <h2 className="mb-6 text-4xl lg:text-6xl" style={{ fontFamily: "'Anton', sans-serif" }}>درباره اسکیت شاپ</h2>
             <p className="mb-5 text-sm leading-8 text-white/55 lg:text-base">این بخش برای معرفی فروشگاه، رویکرد انتخاب محصولات و خدمات آن در نظر گرفته شده است. متن نهایی پس از دریافت اطلاعات تأییدشده کسب‌وکار جایگزین می‌شود.</p>
             <p className="mb-8 text-sm leading-8 text-white/55 lg:text-base">هدف این ویترین، ارائه تجربه‌ای ساده برای مرور دسته‌بندی‌ها و آشنایی با محصولات اسکیت‌بورد است.</p>
-            <button onClick={() => scrollTo("contact")} className="inline-flex items-center gap-3 bg-[#FFD100] px-7 py-4 text-sm font-bold text-black transition-colors hover:bg-yellow-300">بخش تماس <ArrowLeft className="h-4 w-4" /></button>
+            <button onClick={() => scrollTo("contact")} className="inline-flex items-center gap-3 bg-[#FFD100] px-7 py-4 text-sm font-bold text-black motion-safe:transition-colors hover:bg-yellow-300">بخش تماس <ArrowLeft className="h-4 w-4" /></button>
           </div>
         </div>
       </section>
