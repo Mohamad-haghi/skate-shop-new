@@ -54,6 +54,7 @@ All existing product information and images were declared sample content by the 
 - Repository visibility remains public by owner decision.
 - The current work is isolated on branch `showcase-v1`.
 - No domain or paid hosting is being purchased in this phase.
+- GitHub reports Pages as enabled for this repository. The existing `main` branch workflow `.github/workflows/build.yml` can deploy from `react-migration` or manual dispatch; this showcase work has not triggered or modified that deployment workflow. The new showcase CI is build-only.
 - Do not change repository visibility or deployment settings without a separate explicit instruction.
 
 ## Release checklist
