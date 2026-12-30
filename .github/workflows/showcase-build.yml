@@ -1,0 +1,37 @@
+name: Showcase Build Check
+
+on:
+  push:
+    branches:
+      - main
+      - showcase-v1
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Dependency security audit
+        run: npm audit --audit-level=low
+      - name: Verify showcase image assets
+        run: node scripts/check-showcase-assets.mjs
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test -- --run
+      - name: Production build
+        run: npm run build
