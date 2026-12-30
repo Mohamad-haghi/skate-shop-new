@@ -13,7 +13,7 @@ A Persian (RTL) product showcase for skateboarding equipment, built with React, 
 
 ## Future commerce direction
 
-The previous commerce implementation is retained as a legacy reference behind `siteConfig.commerceEnabled = false`. It is not production-ready. Do not enable it by changing the flag alone. Before any online-store release, replace/review its local-only order handling and implement a secure backend, validated pricing and stock, order persistence, customer-data protection, and a verified payment provider.
+The previous commerce implementation is retained in `src/legacy/LegacyStoreApp.tsx` and lazy-loaded only when `siteConfig.commerceEnabled` is enabled. It is not production-ready. Do not enable it by changing the flag alone. Before any online-store release, replace/review its local-only order handling and implement a secure backend, validated pricing and stock, order persistence, customer-data protection, and a verified payment provider.
 
 ## Development
 
