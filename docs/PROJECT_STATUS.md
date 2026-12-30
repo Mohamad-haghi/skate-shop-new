@@ -84,3 +84,12 @@ All existing product information and images were declared sample content by the 
 - A committed npm lockfile is present; CI uses `npm ci` with npm caching for reproducible installs.
 - Dependabot is configured to check npm dependencies and GitHub Actions weekly and open a limited number of update pull requests.
 - Browser-level interaction testing has not yet been added; no browser-test result is claimed. The standalone asset check avoids adding Node type dependencies to the TypeScript application. It remains a technical follow-up before owner-led visual review.
+
+## Admin management direction
+
+- Decision: retain the React showcase frontend and use a dedicated WordPress + WooCommerce backend for mobile-friendly product administration.
+- The backend is not yet created or connected. WordPress site discovery on 2026-12-31 did not show a Skate Shop site; connected WordPress installations belong to other projects and must not be reused.
+- Planned product sync uses WooCommerce's public read-only Store API. Privileged credentials must never be embedded in the React frontend or public repository.
+- Keep catalog-only behavior: no cart, checkout, orders, payments, customer accounts, public prices, or public stock claims unless separately approved.
+- A dedicated PHP/WordPress host and database are required; do not purchase or provision hosting/domain without explicit owner approval.
+- Detailed implementation plan: [ADMIN_MANAGEMENT_ARCHITECTURE.md](ADMIN_MANAGEMENT_ARCHITECTURE.md).
