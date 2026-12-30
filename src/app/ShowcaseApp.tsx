@@ -127,12 +127,12 @@ export default function ShowcaseApp() {
 
       <AnimatePresence>
         {menuOpen && (
-          <motion.div id="mobile-navigation" role="dialog" aria-modal="true" aria-label="منوی اصلی" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex flex-col bg-[#0A0A0A] p-7 pt-12 lg:hidden">
+          <motion.div id="mobile-navigation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex flex-col bg-[#0A0A0A] p-7 pt-12 lg:hidden">
             <div className="mb-16 flex items-center justify-between">
               <span className="text-xl tracking-widest" style={{ fontFamily: "'Anton', sans-serif" }}>SKATE SHOP</span>
               <button onClick={() => setMenuOpen(false)} className="p-2 text-white/70" aria-label="بستن منو"><X className="h-6 w-6" /></button>
             </div>
-            <nav className="flex flex-1 flex-col gap-8">
+            <nav aria-label="منوی موبایل" className="flex flex-1 flex-col gap-8">
               {[["home", "خانه"], ["products", "محصولات"], ["gallery", "گالری"], ["about", "درباره ما"], ["contact", "تماس با ما"]].map(([id, label]) => (
                 <button key={id} onClick={() => scrollTo(id)} className="text-right text-3xl font-black text-white/75 hover:text-[#FFD100]">{label}</button>
               ))}
