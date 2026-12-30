@@ -100,3 +100,12 @@ All existing product information and images were declared sample content by the 
 - Render Free is unsuitable for a persistent WordPress store: free web services spin down, local files are ephemeral, and free Postgres expires after 30 days.
 - No backend hosting has been provisioned. Do not reuse another project's hosting or purchase a new plan without explicit owner approval.
 - Details and official references: [HOSTING_ASSESSMENT.md](HOSTING_ASSESSMENT.md).
+
+
+## WooCommerce catalog adapter preparation (2026-12-31)
+
+- Added `src/data/woocommerce.ts`: typed mapping from the public WooCommerce Store API product response into the existing React showcase product model.
+- Added `src/data/woocommerce.test.ts`: unit tests for field/category mapping, missing fields, plain-text descriptions, HTTPS-only URL validation, public endpoint use, and error responses.
+- Added `docs/WOOCOMMERCE_CATALOG_ADAPTER.md`: API contract, category slug requirements, limitations, and next integration steps.
+- The adapter is intentionally not wired into the live showcase yet. The current sample catalog and public behavior remain unchanged until a dedicated backend exists and can be integration-tested.
+- No WordPress site, hosting, domain, credentials, or paid service was created or purchased.
