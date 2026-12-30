@@ -164,7 +164,7 @@ export default function ShowcaseApp() {
 
       <AnimatePresence>
         {menuOpen && (
-          <motion.div ref={mobileMenuRef} id="mobile-navigation" role="dialog" aria-modal="true" aria-label="منوی اصلی" tabIndex={-1} initial={shouldReduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={shouldReduceMotion ? undefined : { opacity: 0 }} className="fixed inset-0 z-[90] flex flex-col bg-[#0A0A0A] p-7 pt-12 lg:hidden">
+          <motion.div onClick={() => setMenuOpen(false)} ref={mobileMenuRef} id="mobile-navigation" role="dialog" aria-modal="true" aria-label="منوی اصلی" tabIndex={-1} initial={shouldReduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={shouldReduceMotion ? undefined : { opacity: 0 }} className="fixed inset-0 z-[90] flex flex-col bg-[#0A0A0A] p-7 pt-12 lg:hidden">
             <div className="mb-16 flex items-center justify-between">
               <span className="text-xl tracking-widest" style={{ fontFamily: "'Anton', sans-serif" }}>SKATE SHOP</span>
               <button onClick={() => setMenuOpen(false)} className="p-2 text-white/70" aria-label="بستن منو"><X className="h-6 w-6" /></button>
