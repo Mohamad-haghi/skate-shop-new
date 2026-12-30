@@ -68,3 +68,14 @@ All existing product information and images were declared sample content by the 
 - [ ] Before public business launch, make repository private if the owner still wants that policy
 - [ ] Select hosting/domain and verify deployment path/base URL
 - [ ] Keep commerce disabled unless the future commerce checklist is completed
+
+
+## Technical hardening progress
+
+- Added TypeScript compiler and React type definitions.
+- Added strict TypeScript configuration in `tsconfig.json`.
+- Showcase CI now runs TypeScript validation before the production build.
+- Added keyboard focus containment, Escape-to-close behavior, focus restoration, and background scroll locking for the mobile navigation and product dialog.
+- Verified that all 14 referenced showcase image files exist in `public/`.
+- Visual review and temporary preview deployment are intentionally deferred until the owner completes the technical phase and requests visual review.
+- A committed npm lockfile is still outstanding; CI currently uses `npm install` and does not enable npm dependency caching.
