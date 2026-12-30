@@ -24,10 +24,14 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Apply compatible dependency security updates
-        run: npm audit fix
       - name: Dependency security audit
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=low
+      - name: Export generated lockfile for repository pinning
+        run: |
+          echo "LOCKFILE_BASE64_BEGIN"
+          base64 -w0 package-lock.json
+          echo
+          echo "LOCKFILE_BASE64_END"
       - name: TypeScript check
         run: npx tsc --noEmit
       - name: Unit tests
