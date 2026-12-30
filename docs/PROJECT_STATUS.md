@@ -93,3 +93,10 @@ All existing product information and images were declared sample content by the 
 - Keep catalog-only behavior: no cart, checkout, orders, payments, customer accounts, public prices, or public stock claims unless separately approved.
 - A dedicated PHP/WordPress host and database are required; do not purchase or provision hosting/domain without explicit owner approval.
 - Detailed implementation plan: [ADMIN_MANAGEMENT_ARCHITECTURE.md](ADMIN_MANAGEMENT_ARCHITECTURE.md).
+
+### Hosting assessment (2026-12-31)
+
+- WordPress.com Free cannot install plugins, so it cannot host the required WooCommerce backend on that plan; its free media storage is 1 GB.
+- Render Free is unsuitable for a persistent WordPress store: free web services spin down, local files are ephemeral, and free Postgres expires after 30 days.
+- No backend hosting has been provisioned. Do not reuse another project's hosting or purchase a new plan without explicit owner approval.
+- Details and official references: [HOSTING_ASSESSMENT.md](HOSTING_ASSESSMENT.md).
