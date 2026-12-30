@@ -4,6 +4,7 @@ import {
   ChevronDown, Package, Layers, Image as ImageIcon, MessageCircle,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { siteConfig } from "../config/site";
 
 type Product = {
   id: string;
@@ -71,9 +72,11 @@ export default function ShowcaseApp() {
 
   return (
     <main dir="rtl" className="min-h-screen overflow-x-hidden bg-[#0A0A0A] text-white" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
-      <div className="fixed inset-x-0 top-0 z-[80] bg-[#FFD100] px-3 py-2 text-center text-[11px] font-bold text-black shadow-lg">
-        نسخه نمایشی سایت — تمام محصولات، تصاویر و متن‌های فعلی نمونه هستند.
-      </div>
+      {siteConfig.showDemoNotice && (
+        <div className="fixed inset-x-0 top-0 z-[80] bg-[#FFD100] px-3 py-2 text-center text-[11px] font-bold text-black shadow-lg">
+          نسخه نمایشی سایت — تمام محصولات، تصاویر و متن‌های فعلی نمونه هستند.
+        </div>
+      )}
 
       <header className="fixed inset-x-0 top-8 z-50 border-b border-white/[0.05] bg-[#0A0A0A]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-10">
