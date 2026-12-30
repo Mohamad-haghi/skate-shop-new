@@ -27,6 +27,8 @@ jobs:
         run: npm ci
       - name: Dependency security audit
         run: npm audit --audit-level=low
+      - name: Verify showcase image assets
+        run: node scripts/check-showcase-assets.mjs
       - name: TypeScript check
         run: npx tsc --noEmit
       - name: Unit tests
