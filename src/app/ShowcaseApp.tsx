@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowDown, ArrowLeft, ArrowUpLeft, Menu, X, Search, Instagram,
+  ArrowLeft, ArrowUpLeft, Menu, X, Search,
   ChevronDown, Package, Layers, Image as ImageIcon, MessageCircle,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
