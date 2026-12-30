@@ -18,7 +18,7 @@ The previous commerce implementation is retained in `src/legacy/LegacyStoreApp.t
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 npm run preview
