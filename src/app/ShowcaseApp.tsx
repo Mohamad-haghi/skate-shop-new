@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { siteConfig } from "../config/site";
+import { filterProducts } from "./catalogue";
 
 type Product = {
   id: string;
@@ -106,15 +107,10 @@ export default function ShowcaseApp() {
     };
   }, [menuOpen, selectedProduct]);
 
-  const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLocaleLowerCase("fa");
-    return products.filter((product) => {
-      const matchesCategory = activeCategory === "all" || product.category === activeCategory;
-      const matchesSearch = !query || product.name.toLocaleLowerCase("fa").includes(query) ||
-        product.nameEn.toLowerCase().includes(query);
-      return matchesCategory && matchesSearch;
-    });
-  }, [activeCategory, searchQuery]);
+  const filteredProducts = useMemo(
+    () => filterProducts(products, activeCategory, searchQuery),
+    [activeCategory, searchQuery]
+  );
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
