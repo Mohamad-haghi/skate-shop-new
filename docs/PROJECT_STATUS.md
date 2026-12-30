@@ -1,0 +1,70 @@
+# Project Status and Decisions
+
+Last updated: 2026-12-30
+
+## Product decision
+
+The current deliverable is a public product-introduction website, not an operational online store.
+
+### Active in showcase mode
+
+- Responsive Persian RTL layout
+- Homepage / hero section
+- Product catalogue with category filters and search
+- Product detail modal
+- Image gallery
+- About and contact-information placeholders
+
+### Explicitly inactive
+
+- Product prices and discounts
+- Shopping cart
+- Checkout and order submission
+- Customer accounts
+- Payment gateway
+- Inventory and stock synchronization
+- Order tracking
+
+## Future online-store direction
+
+The project must remain capable of evolving into an online store without rebuilding the presentation layer. The old commerce code is retained as a legacy reference, but it is not production-ready and is not exposed in the current experience. A future commerce release requires a separate implementation and review of:
+
+1. Product identifiers and validated product data
+2. Server-side price and stock source of truth
+3. Cart persistence and order creation
+4. Secure customer-data handling
+5. Payment-provider integration and payment verification
+6. Order status and administrative workflows
+7. Privacy, security, accessibility, and operational testing
+
+Changing `src/config/site.ts` to enable commerce is not an approved launch procedure.
+
+## Content integrity
+
+All existing product information and images were declared sample content by the owner. Until verified content is supplied:
+
+- Do not publish prices, ratings, review counts, stock claims, certifications, delivery promises, warranties, business history, customer counts, or contact details as facts.
+- The showcase labels current catalogue and gallery assets as samples.
+- Contact channels remain placeholders.
+- `noindex, nofollow` remains enabled until real content and launch readiness are confirmed.
+
+## Repository and deployment
+
+- Repository: `Mohamad-haghi/skate-shop-new`
+- Repository visibility remains public by owner decision.
+- The current work is isolated on branch `showcase-v1`.
+- No domain or paid hosting is being purchased in this phase.
+- Do not change repository visibility or deployment settings without a separate explicit instruction.
+
+## Release checklist
+
+- [ ] Replace sample product names, copy, and images with approved real content
+- [ ] Confirm business name, contact number, social accounts, and contact channels
+- [ ] Verify all product images and descriptions
+- [ ] Review mobile and desktop layouts
+- [ ] Run production build and resolve warnings/errors
+- [ ] Test navigation, filters, search, modal behavior, and image loading
+- [ ] Confirm SEO metadata and remove noindex only at the owner's launch decision
+- [ ] Before public business launch, make repository private if the owner still wants that policy
+- [ ] Select hosting/domain and verify deployment path/base URL
+- [ ] Keep commerce disabled unless the future commerce checklist is completed
