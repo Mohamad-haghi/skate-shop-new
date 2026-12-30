@@ -78,7 +78,7 @@ All existing product information and images were declared sample content by the 
 - Added keyboard focus containment, Escape-to-close behavior, focus restoration, and background scroll locking for the mobile navigation and product dialog.
 - Verified that all 14 referenced showcase image files exist in `public/`.
 - Visual review and temporary preview deployment are intentionally deferred until the owner completes the technical phase and requests visual review.
-- Added automated unit coverage for category filtering, Persian and English search, whitespace normalization, and combined filters.
+- Added automated unit coverage for category filtering, Persian and English search, whitespace normalization, combined filters, and the showcase-only release flags.
 - CI runs a full-severity dependency vulnerability audit, unit tests, TypeScript validation, and production build using the committed lockfile.
 - An initial dependency audit identified vulnerable Vite/Vitest and transitive packages. Vite, Vitest, and `tar` were updated/pinned; the committed dependency graph now passes `npm audit --audit-level=low` with zero reported vulnerabilities.
 - A committed npm lockfile is now present; CI uses `npm ci` with npm caching for reproducible installs.
