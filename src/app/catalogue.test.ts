@@ -24,6 +24,15 @@ describe("filterProducts", () => {
     expect(filterProducts(products, "all", "wHeElS").map((item) => item.id)).toEqual(["c"]);
   });
 
+  it("normalizes Arabic yeh and kaf variants in Persian searches", () => {
+    expect(filterProducts(products, "all", "كفش اسکيت").map((item) => item.id)).toEqual(["b"]);
+  });
+
+  it("treats zero-width non-joiners and spaces consistently", () => {
+    const entries = [{ id: "d", name: "لوازم‌جانبی", nameEn: "ACCESSORIES", category: "accessories" }];
+    expect(filterProducts(entries, "all", "لوازم جانبی").map((item) => item.id)).toEqual(["d"]);
+  });
+
   it("combines category and search filters", () => {
     expect(filterProducts(products, "decks", "shoes")).toEqual([]);
   });
