@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import ShowcaseApp from "./ShowcaseApp";
+import { siteConfig } from "../config/site";
 import {
   ShoppingCart, Menu, X, Search, Instagram, Youtube, Twitter,
   Phone, Mail, MapPin, Clock, Minus, Plus, Trash2,
@@ -1545,9 +1547,6 @@ ${message}`;
 // The previous commerce experience is intentionally retained as a legacy reference.
 // It is not exposed in the current showcase mode. Do not enable it before a full
 // security, data, payment, inventory, and order-flow review.
-import ShowcaseApp from "./ShowcaseApp";
-import { siteConfig } from "../config/site";
-
 export default function App() {
   return siteConfig.commerceEnabled ? <LegacyStoreApp /> : <ShowcaseApp />;
 }
