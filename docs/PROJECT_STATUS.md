@@ -78,4 +78,6 @@ All existing product information and images were declared sample content by the 
 - Added keyboard focus containment, Escape-to-close behavior, focus restoration, and background scroll locking for the mobile navigation and product dialog.
 - Verified that all 14 referenced showcase image files exist in `public/`.
 - Visual review and temporary preview deployment are intentionally deferred until the owner completes the technical phase and requests visual review.
+- Added automated unit coverage for category filtering, Persian and English search, whitespace normalization, and combined filters.
+- CI runs the unit tests before the production build.
 - A committed npm lockfile is still outstanding; CI currently uses `npm install` and does not enable npm dependency caching.
