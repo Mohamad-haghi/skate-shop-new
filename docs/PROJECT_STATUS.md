@@ -76,7 +76,8 @@ All existing product information and images were declared sample content by the 
 - Added TypeScript compiler and React type definitions.
 - Added strict TypeScript configuration in `tsconfig.json`.
 - Showcase CI now runs TypeScript validation before the production build.
-- Added keyboard focus containment, Escape-to-close behavior, focus restoration, and background scroll locking for the mobile navigation and product dialog. Reduced-motion preferences are respected by both Motion animations and CSS transitions.
+- Added keyboard focus containment, Escape-to-close behavior, focus restoration, and background scroll locking for the mobile navigation and product dialog; the mobile navigation is exposed as a modal dialog to assistive technology. Reduced-motion preferences are respected by both Motion animations and CSS transitions.
+- Updated externally hosted Google Fonts to use `display=swap` so text remains visible while fonts load.
 - Verified that all 14 referenced showcase image files exist in `public/`.
 - Visual review and temporary preview deployment are intentionally deferred until the owner completes the technical phase and requests visual review.
 - Added automated unit coverage for category filtering, Persian and English search, Arabic/Persian character normalization, zero-width non-joiner spacing, combined filters, and the showcase-only release flags (9 tests total).
