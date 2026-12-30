@@ -44,7 +44,7 @@ const CATEGORY_BY_SLUG: Record<string, string> = {
   wheels: "wheels",
   wheel: "wheels",
   protection: "protection",
-  protective-gear: "protection",
+  "protective-gear": "protection",
   apparel: "apparel",
   clothing: "apparel",
   accessories: "accessories",
