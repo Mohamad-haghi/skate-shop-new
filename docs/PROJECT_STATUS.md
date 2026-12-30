@@ -27,7 +27,7 @@ The current deliverable is a public product-introduction website, not an operati
 
 ## Future online-store direction
 
-The project must remain capable of evolving into an online store without rebuilding the presentation layer. The old commerce code is retained as a legacy reference, but it is not production-ready and is not exposed in the current experience. A future commerce release requires a separate implementation and review of:
+The project must remain capable of evolving into an online store without rebuilding the presentation layer. The old commerce code is isolated in `src/legacy/LegacyStoreApp.tsx` as a legacy reference, but it is not production-ready and is not exposed in the current experience. A future commerce release requires a separate implementation and review of:
 
 1. Product identifiers and validated product data
 2. Server-side price and stock source of truth
