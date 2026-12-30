@@ -3,7 +3,7 @@ import {
   ArrowLeft, ArrowUpLeft, Menu, X, Search,
   ChevronDown, Package, Layers, Image as ImageIcon, MessageCircle,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { siteConfig } from "../config/site";
 import { filterProducts } from "./catalogue";
 
@@ -50,6 +50,7 @@ const toPersianDigits = (value: string | number) =>
   String(value).replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
 
 export default function ShowcaseApp() {
+  const shouldReduceMotion = useReducedMotion();
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -113,7 +114,7 @@ export default function ShowcaseApp() {
   );
 
   const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(id)?.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth", block: "start" });
     setMenuOpen(false);
   };
 
@@ -163,7 +164,7 @@ export default function ShowcaseApp() {
 
       <AnimatePresence>
         {menuOpen && (
-          <motion.div ref={mobileMenuRef} id="mobile-navigation" tabIndex={-1} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex flex-col bg-[#0A0A0A] p-7 pt-12 lg:hidden">
+          <motion.div ref={mobileMenuRef} id="mobile-navigation" tabIndex={-1} initial={shouldReduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={shouldReduceMotion ? undefined : { opacity: 0 }} className="fixed inset-0 z-[90] flex flex-col bg-[#0A0A0A] p-7 pt-12 lg:hidden">
             <div className="mb-16 flex items-center justify-between">
               <span className="text-xl tracking-widest" style={{ fontFamily: "'Anton', sans-serif" }}>SKATE SHOP</span>
               <button onClick={() => setMenuOpen(false)} className="p-2 text-white/70" aria-label="بستن منو"><X className="h-6 w-6" /></button>
@@ -235,10 +236,10 @@ export default function ShowcaseApp() {
                 key={product.id}
                 type="button"
                 onClick={() => setSelectedProduct(product)}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ delay: Math.min(index * 0.035, 0.2), duration: 0.35 }}
+                transition={shouldReduceMotion ? { duration: 0 } : { delay: Math.min(index * 0.035, 0.2), duration: 0.35 }}
                 className="group overflow-hidden border border-white/[0.07] bg-[#111] text-right transition-colors hover:border-[#FFD100]/50"
               >
                 <div className="relative aspect-[3/4] overflow-hidden bg-[#191919]">
@@ -313,8 +314,8 @@ export default function ShowcaseApp() {
       <AnimatePresence>
         {selectedProduct && (
           <>
-            <motion.button aria-label="بستن جزئیات محصول" onClick={() => setSelectedProduct(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] cursor-default bg-black/85 backdrop-blur-sm" />
-            <motion.div ref={productDialogRef} role="dialog" aria-modal="true" aria-label={selectedProduct.name} tabIndex={-1} initial={{ opacity: 0, y: 20, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.98 }} className="fixed inset-3 z-[110] mx-auto flex max-w-4xl flex-col overflow-y-auto border border-white/10 bg-[#111] sm:inset-8 lg:inset-y-12 lg:flex-row">
+            <motion.button aria-label="بستن جزئیات محصول" onClick={() => setSelectedProduct(null)} initial={shouldReduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={shouldReduceMotion ? undefined : { opacity: 0 }} className="fixed inset-0 z-[100] cursor-default bg-black/85 backdrop-blur-sm" />
+            <motion.div ref={productDialogRef} role="dialog" aria-modal="true" aria-label={selectedProduct.name} tabIndex={-1} initial={shouldReduceMotion ? false : { opacity: 0, y: 20, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={shouldReduceMotion ? undefined : { opacity: 0, y: 20, scale: 0.98 }} className="fixed inset-3 z-[110] mx-auto flex max-w-4xl flex-col overflow-y-auto border border-white/10 bg-[#111] sm:inset-8 lg:inset-y-12 lg:flex-row">
               <div className="relative min-h-64 bg-[#191919] lg:w-1/2"><img src={selectedProduct.image} alt={selectedProduct.name} className="h-full w-full object-cover" /><span className="absolute right-4 top-4 bg-[#FFD100] px-3 py-1.5 text-xs font-bold text-black">نمونه</span></div>
               <div className="flex flex-1 flex-col p-6 lg:p-10">
                 <div className="mb-8 flex items-start justify-between gap-4"><div><p className="mb-2 text-[10px] tracking-widest text-white/35">{selectedProduct.nameEn}</p><h2 className="text-3xl font-black">{selectedProduct.name}</h2></div><button onClick={() => setSelectedProduct(null)} className="p-2 text-white/50 hover:text-white" aria-label="بستن"><X className="h-5 w-5" /></button></div>
