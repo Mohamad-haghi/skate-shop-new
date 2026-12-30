@@ -177,7 +177,7 @@ function ProductCard({
 }
 
 // ── App ───────────────────────────────────────────────────────────────────
-export default function App() {
+function LegacyStoreApp() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1540,3 +1540,14 @@ ${message}`;
   );
 }
               
+
+
+// The previous commerce experience is intentionally retained as a legacy reference.
+// It is not exposed in the current showcase mode. Do not enable it before a full
+// security, data, payment, inventory, and order-flow review.
+import ShowcaseApp from "./ShowcaseApp";
+import { siteConfig } from "../config/site";
+
+export default function App() {
+  return siteConfig.commerceEnabled ? <LegacyStoreApp /> : <ShowcaseApp />;
+}
