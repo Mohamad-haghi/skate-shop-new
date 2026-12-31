@@ -156,3 +156,16 @@ All existing product information and images were declared sample content by the 
 - If any earlier step fails, the product remains non-public; if the final status transition fails, the code explicitly returns it to draft.
 - PHP 8.2 syntax lint passed for this latest plugin change, commit `26ac772291e6ba2b404d037e4eae44bfff74e9eb`, GitHub Actions run 52935072438.
 - This remains syntax-only validation; database failure injection, WordPress/WooCommerce integration, and permission behavior are not runtime-tested.
+
+
+### Security and gallery accessibility follow-up (2026-12-31)
+
+- Hardened category creation so it requires both the catalog-manager access gate and `manage_product_terms`, in addition to its action-specific nonce.
+- Expanded the product save verification: category assignments are read back and compared; featured-image selection, gallery IDs, SKU persistence, and product-specific metadata are verified before the requested publication state is applied. Failures keep the product in draft.
+- Moved WooCommerce product loading, attribute assignment, SKU assignment, and CRUD save inside the guarded exception path; the SKU is read back through WooCommerce CRUD.
+- Added per-gallery-image alternative text fields to the mobile gallery editor. Each value is stored as product-specific metadata keyed by attachment ID, so shared media attachment alt text is not overwritten.
+- Publishing now requires alt text for the primary image and each gallery image. Draft products may be saved with incomplete alt text.
+- The Store API extension now exposes gallery alt text only for published products, as a list of attachment IDs and their product-specific alt text. The React adapter maps this data into `galleryImageAlts`; unit coverage checks the mapping and sanitization.
+- Corrected the Store API schema callback to return custom fields under the required `properties` key, matching WooCommerce's ExtendSchema contract. Official reference: [Available extensible endpoints](https://developer.woocommerce.com/docs/apis/store-api/extending-store-api/available-endpoints-to-extend/) and [Exposing your data](https://developer.woocommerce.com/docs/apis/store-api/extending-store-api/extend-store-api-add-data/).
+- PHP 8.2 lint passed for the preceding code state in run 52935763175. The later schema wrapper and final UI polish commits still need their own lint confirmation. No WordPress/WooCommerce runtime, API contract, Vitest, or mobile tests have been run.
+- Remaining security validation: runtime capability tests for role boundaries, upload/media permissions, WordPress nonce/CSRF behavior, and failure injection against database/CRUD errors. The source-only plugin is not production-ready.
