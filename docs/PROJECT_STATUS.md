@@ -197,3 +197,11 @@ All existing product information and images were declared sample content by the 
 - All detected partial-save fallback paths use the shared `force_draft()` helper and verify the resulting status.
 - The manager role remains limited to catalog/media/category capabilities; it is not granted `manage_options`, user management, plugin/theme management, WooCommerce settings, order, customer, or payment capabilities.
 - GitHub Actions run `52941648966` for commit `0ab49ce` completed successfully: PHP 8.2 setup and the `php -l` step for all plugin PHP files passed. No runtime WordPress/WooCommerce or AJAX integration test has been performed.
+
+
+### REST API write-boundary hardening (2026-12-31)
+
+- Added a `rest_pre_dispatch` guard for authenticated users with the `catalog_manager` role. It rejects REST API methods other than GET/HEAD/OPTIONS with HTTP 403, while leaving public read-only Store API access intact.
+- Rationale: WordPress core product/media REST routes can provide alternate mutation paths that do not pass through the custom catalog editor's required image-alt, product-save verification, and fail-closed publication flow. The dedicated manager page uses nonce-protected admin form handling and WordPress core media AJAX instead.
+- This is a source-level boundary only. It still requires runtime tests to confirm WordPress media picker/upload compatibility and verify REST read/write behavior on the isolated WordPress + WooCommerce environment.
+- Code commit: `9567bcc06a68d894a2cf39298b4adddc2387273a`. No merge or main-branch change.
