@@ -306,6 +306,10 @@ final class Skate_Shop_Catalog_Manager {
         $allowed[self::ARCHIVED_STATUS]='بایگانی';
         foreach ($allowed as $key=>$label) echo '<option value="' . esc_attr($key) . '" ' . selected($status,$key,false) . '>' . esc_html($label) . '</option>';
         echo '</select></div>';
+        if ($product_id && $status === 'publish') {
+            $preview_url = get_preview_post_link($product_id);
+            if ($preview_url) echo '<p><a class="button" target="_blank" rel="noopener noreferrer" href="' . esc_url($preview_url) . '">پیش‌نمایش محصول</a></p>';
+        }
         echo '<div class="sscm-actions"><button type="submit" name="sscm_save" value="1" class="button button-primary button-hero">ذخیره تغییرات</button><a class="button" href="' . esc_url(self::page_url()) . '">بازگشت به فهرست</a></div>';
         echo '</form></div>';
     }
