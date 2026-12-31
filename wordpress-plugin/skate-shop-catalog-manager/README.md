@@ -8,7 +8,7 @@ A small Persian, mobile-first WordPress admin plugin for managing a WooCommerce 
 - Create/edit WooCommerce products.
 - Draft, publish (only when the user has `publish_products`), and archive products. Permanent deletion / trash-and-restore controls are not implemented in this initial version.
 - Assign existing product categories and create new categories.
-- Set product name, slug, SKU, short/full description, featured image, drag-sortable gallery, primary-image alt text, SEO title and meta description.
+- Set product name, slug, SKU, technical attributes, short/full description, featured image, drag-sortable gallery, product-specific primary and per-gallery-image alt text, SEO title and meta description.
 - Show a preview link for published products.
 - A dedicated `catalog_manager` role with limited product/media/category capabilities.
 - Nonce verification, server-side capability checks, input sanitization, output escaping, image-only attachment validation, and controlled use of the shared media library.
@@ -39,11 +39,11 @@ Do not install this plugin on another project's WordPress site. Do not put admin
 
 - This is an initial implementation, not a production-certified plugin.
 - The category selector assigns existing categories; category creation is available in the manager page. Rename/delete category operations remain with a site administrator.
-- Gallery images can be selected, removed, and reordered by drag-and-drop. The gallery script is attached after the sortable dependency loads; touch usability must still be verified on iPhone. Separate alt-text editing for every gallery item is not yet included.
-- Per-gallery-image alt-text editing is not yet included. Gallery drag sorting has not been tested on touch devices.
+- Gallery images can be selected, removed, reordered by drag-and-drop, and given product-specific alt text. Publishing requires alt text for the primary image and every selected gallery image. Touch sorting and editing must still be verified on iPhone.
+- Product attributes are stored through WooCommerce CRUD and checked with a post-save read-back; runtime behavior still needs an isolated WooCommerce test.
 - SEO values are saved as product metadata; integration with a particular SEO plugin's metadata contract is not implemented.
 - Changing an already-published slug displays a warning but does not create a redirect automatically.
-- The role is intentionally narrow, but actual WordPress/WooCommerce capability behavior and the shared-media authorization policy must be tested on the chosen dedicated site before use.
+- The role is intentionally narrow, but actual WordPress/WooCommerce capability behavior, admin-AJAX/media behavior, and the shared-media authorization policy must be tested on the chosen dedicated site before use.
 - No PHP runtime, WordPress instance, WooCommerce instance, or mobile end-to-end environment was available during repository preparation. Do not treat static review as runtime/security acceptance.
 
 ## Security and release gate
