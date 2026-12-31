@@ -6,7 +6,7 @@ A small Persian, mobile-first WordPress admin plugin for managing a WooCommerce 
 
 - Persian admin page with a compact dashboard, searchable product list, category/status filters, and 30-item pagination.
 - Create/edit WooCommerce products.
-- Draft, publish (only when the user has `publish_products`), and archive products.
+- Draft, publish (only when the user has `publish_products`), and archive products. Permanent deletion / trash-and-restore controls are not implemented in this initial version.
 - Assign existing product categories and create new categories.
 - Set product name, slug, SKU, short/full description, featured image, drag-sortable gallery, primary-image alt text, SEO title and meta description.
 - Show a preview link for published products.
@@ -39,7 +39,7 @@ Do not install this plugin on another project's WordPress site. Do not put admin
 
 - This is an initial implementation, not a production-certified plugin.
 - The category selector assigns existing categories; category creation is available in the manager page. Rename/delete category operations remain with a site administrator.
-- Gallery images can be selected, removed, and reordered by drag-and-drop; touch usability must still be verified on iPhone. Separate alt-text editing for every gallery item is not yet included.
+- Gallery images can be selected, removed, and reordered by drag-and-drop. The gallery script is attached after the sortable dependency loads; touch usability must still be verified on iPhone. Separate alt-text editing for every gallery item is not yet included.
 - Per-gallery-image alt-text editing is not yet included. Gallery drag sorting has not been tested on touch devices.
 - SEO values are saved as product metadata; integration with a particular SEO plugin's metadata contract is not implemented.
 - Changing an already-published slug displays a warning but does not create a redirect automatically.
