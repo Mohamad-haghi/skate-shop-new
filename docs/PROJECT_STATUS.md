@@ -221,3 +221,11 @@ All existing product information and images were declared sample content by the 
 - The media picker remains a selection interface; the product save handler independently validates each selected attachment as an existing, non-trashed image. Product-specific alt text remains stored on the product, not the shared attachment.
 - Runtime verification is still required for the exact WordPress core media AJAX behavior and the iPhone media picker.
 - Code commit: `d6d8bc832960dad053e84da64596d2bcceec7ba6`.
+
+
+### Final publication-state verification (2026-12-31)
+
+- Unified all detected partial-save fallback paths to use `force_draft()`, which checks that WordPress actually returned the product to draft.
+- After requesting the final publish/archive/draft state, the save handler now reads the product status back and compares it with the requested state. A mismatch triggers the verified draft fallback and an error instead of showing a successful save.
+- Code commit: `37a071b88ade4ddfb7e07b73a6340de395333282`.
+- PHP lint for this commit is pending. WordPress/WooCommerce runtime behavior, database failure injection, and mobile testing remain unverified.
