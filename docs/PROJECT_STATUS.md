@@ -116,3 +116,5 @@ All existing product information and images were declared sample content by the 
 - Next gate: static review and automated PHP checks where possible, then install only on a dedicated isolated test backend after that backend is separately approved.
 
 - Added `.github/workflows/php-plugin-lint.yml` to run PHP syntax lint for plugin PHP files on relevant pushes and pull requests. A workflow file is configured; no completed run result is claimed yet.
+- Latest source hardening: product list now paginates at 30 items per page; featured/gallery attachment IDs are checked as images and against the catalog image-use policy; the manager can select shared-library images without receiving permission to edit attachment records; product-specific primary-image alt text no longer overwrites the shared attachment alt field.
+- The new commits are on `admin-panel-plugin`; PR #5 remains draft and unmerged. GitHub returned no workflow runs for the latest commits, so PHP lint remains unverified.
