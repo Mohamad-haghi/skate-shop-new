@@ -17,7 +17,29 @@ describe("mapWooProduct", () => {
       category: "decks",
       description: "دک گرافیکی & حرفه‌ای",
       image: "https://cdn.example/deck.jpg",
+      imageAlt: "Deck",
+      seoTitle: "دک اسکیت",
+      seoDescription: "دک گرافیکی & حرفه‌ای",
     });
+  });
+
+  it("maps product-specific public SEO and image alt metadata from the Store API extension", () => {
+    const result = mapWooProduct({
+      id: 43,
+      name: "دک حرفه‌ای",
+      images: [{ src: "https://cdn.example/deck.jpg", alt: "متن عمومی تصویر" }],
+      extensions: {
+        "skate-shop-catalog-manager": {
+          image_alt: "دک اسکیت مشکی از نمای بالا",
+          seo_title: "خرید دک اسکیت حرفه‌ای",
+          seo_description: "مشخصات و راهنمای انتخاب دک اسکیت",
+        },
+      },
+    });
+
+    expect(result.imageAlt).toBe("دک اسکیت مشکی از نمای بالا");
+    expect(result.seoTitle).toBe("خرید دک اسکیت حرفه‌ای");
+    expect(result.seoDescription).toBe("مشخصات و راهنمای انتخاب دک اسکیت");
   });
 
   it("uses safe fallbacks when optional media and descriptions are missing", () => {
@@ -26,6 +48,9 @@ describe("mapWooProduct", () => {
     expect(result.image).toBe("/skate-shop-new/IMG_1085.jpeg");
     expect(result.description).toBe("");
     expect(result.category).toBe("uncategorized");
+    expect(result.imageAlt).toBe("");
+    expect(result.seoTitle).toBe("محصول");
+    expect(result.seoDescription).toBe("");
   });
 
   it("does not preserve HTML markup in descriptions", () => {
