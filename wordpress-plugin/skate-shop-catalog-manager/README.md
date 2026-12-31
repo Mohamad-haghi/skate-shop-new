@@ -10,7 +10,7 @@ A small Persian, mobile-first WordPress admin plugin for managing a WooCommerce 
 - Assign existing product categories and create new categories.
 - Set product name, slug, SKU, technical attributes, short/full description, featured image, drag-sortable gallery, product-specific primary and per-gallery-image alt text, SEO title and meta description.
 - Show a preview link for published products.
-- A dedicated `catalog_manager` role with limited product/media/category capabilities.
+- A dedicated `catalog_manager` role with limited product/media/category capabilities. Its capability allowlist is synchronized on WordPress initialization, including existing roles, and unexpected capabilities are removed.
 - Nonce verification, server-side capability checks, input sanitization, output escaping, image-only attachment validation, and controlled use of the shared media library.
 - Authenticated REST API write requests are denied for catalog managers so product, category, or media changes must pass through the purpose-built interface and its validation.
 
