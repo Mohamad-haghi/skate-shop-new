@@ -95,8 +95,9 @@ final class Skate_Shop_Catalog_Manager {
             return;
         }
         wp_enqueue_media();
+        wp_enqueue_style('common');
         wp_enqueue_script('jquery');
-        wp_add_inline_style('wp-admin', self::admin_css());
+        wp_add_inline_style('common', self::admin_css());
         wp_add_inline_script('jquery-core', self::admin_js());
     }
 
@@ -341,6 +342,13 @@ final class Skate_Shop_Catalog_Manager {
         if (!in_array($status, $allowed_statuses, true)) $status = 'draft';
 
         if ($title === '') wp_die('نام محصول الزامی است.', 400);
+        if (isset($_POST['sku'])) {
+            $candidate_sku = sanitize_text_field(wp_unslash($_POST['sku']));
+            if ($candidate_sku !== '') {
+                $sku_owner = wc_get_product_id_by_sku($candidate_sku);
+                if ($sku_owner && (int) $sku_owner !== (int) $id) wp_die('این SKU قبلاً برای محصول دیگری ثبت شده است.', 400);
+            }
+        }
         if (!$category_ids) wp_die('حداقل یک دسته‌بندی انتخاب کنید.', 400);
         foreach ($category_ids as $term_id) {
             if (!term_exists($term_id, 'product_cat')) wp_die('دسته‌بندی انتخاب‌شده معتبر نیست.', 400);
