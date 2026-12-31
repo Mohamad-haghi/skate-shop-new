@@ -122,3 +122,11 @@ All existing product information and images were declared sample content by the 
 - Follow-up static review: fixed the gallery script dependency order by attaching the inline script after `jquery-ui-sortable` loads. This addresses a likely runtime ordering issue in drag-sort initialization; it remains unverified in a live WordPress browser.
 - Clarified that archive is available but product trash/restore or permanent deletion controls are not implemented. No destructive delete operation was added.
 - Checked GitHub Actions runs for the latest plugin commit; no runs were returned, so PHP syntax validation is still pending.
+
+### PHP syntax validation update (2026-12-31)
+
+- The first PHP lint run exposed two actual parse errors in the plugin: PHP interpolated jQuery dollar expressions inside a double-quoted JavaScript string, and the archived-status query contained an extra quote.
+- Fixed the embedded JavaScript by returning it as a PHP nowdoc, and corrected the archived-status constant in the product query.
+- GitHub Actions run for commit `720901089ca607771a2709a6621f542856bb520b` completed successfully: PHP 8.2 syntax lint passed for all PHP files under `wordpress-plugin/`.
+- This is syntax validation only. It does not establish WordPress/WooCommerce runtime compatibility, capability correctness, media behavior, or mobile usability. The plugin remains uninstalled and not production-ready.
+- PR #5 remains draft and unmerged; no changes were made to `main`, the live showcase, or any other project's WordPress installation.
