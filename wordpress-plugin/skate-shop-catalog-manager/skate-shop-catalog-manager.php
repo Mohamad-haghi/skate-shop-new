@@ -231,6 +231,9 @@ final class Skate_Shop_Catalog_Manager {
         }
         echo '</select><button class="button">اعمال فیلتر</button></form>';
 
+        echo '<details class="sscm-panel" style="margin:14px 0"><summary><strong>افزودن دسته‌بندی</strong></summary><form method="post" class="sscm-toolbar">';
+        wp_nonce_field('sscm_add_category', 'sscm_category_nonce');
+        echo '<input type="text" name="sscm_category_name" placeholder="نام دسته‌بندی جدید" required><button class="button" type="submit" name="sscm_add_category" value="1">ثبت دسته‌بندی</button></form></details>';
         echo '<div class="sscm-list">';
         if ($query->have_posts()) {
             while ($query->have_posts()) {
@@ -307,6 +310,16 @@ final class Skate_Shop_Catalog_Manager {
     }
 
     public static function handle_save(): void {
+        if (isset($_POST['sscm_add_category'])) {
+            if (!current_user_can('manage_product_terms')) wp_die('اجازه مدیریت دسته‌بندی‌ها را ندارید.', 403);
+            if (!isset($_POST['sscm_category_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sscm_category_nonce'])), 'sscm_add_category')) wp_die('درخواست معتبر نیست.', 403);
+            $name = isset($_POST['sscm_category_name']) ? sanitize_text_field(wp_unslash($_POST['sscm_category_name'])) : '';
+            if ($name === '') wp_die('نام دسته‌بندی الزامی است.', 400);
+            $created = wp_insert_term($name, 'product_cat');
+            if (is_wp_error($created) && $created->get_error_code() !== 'term_exists') wp_die(esc_html($created->get_error_message()), 400);
+            wp_safe_redirect(self::page_url());
+            exit;
+        }
         if (!isset($_POST['sscm_save'])) return;
         if (!self::can_manage()) wp_die('دسترسی غیرمجاز.', 403);
         if (!isset($_POST['sscm_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sscm_nonce'])), self::NONCE_ACTION)) {
