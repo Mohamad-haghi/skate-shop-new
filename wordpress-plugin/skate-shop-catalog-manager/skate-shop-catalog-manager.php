@@ -20,6 +20,7 @@ final class Skate_Shop_Catalog_Manager {
     private const META_SEO_TITLE = '_sscm_seo_title';
     private const META_SEO_DESCRIPTION = '_sscm_seo_description';
     private const META_IMAGE_ALT = '_sscm_image_alt';
+    private const META_GALLERY_ALTS = '_sscm_gallery_image_alts';
     private const ARCHIVED_STATUS = 'sscm_archived';
 
     public static function boot(): void {
@@ -56,10 +57,23 @@ final class Skate_Shop_Catalog_Manager {
             return [];
         }
 
+        $gallery_ids = array_filter(array_map('absint', explode(',', (string) get_post_meta($product->get_id(), '_product_image_gallery', true))));
+        $saved_gallery_alts = get_post_meta($product->get_id(), self::META_GALLERY_ALTS, true);
+        $gallery_image_alts = [];
+        foreach ($gallery_ids as $attachment_id) {
+            $gallery_image_alts[] = [
+                'id' => (int) $attachment_id,
+                'alt' => is_array($saved_gallery_alts) && isset($saved_gallery_alts[$attachment_id])
+                    ? sanitize_text_field((string) $saved_gallery_alts[$attachment_id])
+                    : '',
+            ];
+        }
+
         return [
             'seo_title' => sanitize_text_field((string) get_post_meta($product->get_id(), self::META_SEO_TITLE, true)),
             'seo_description' => sanitize_textarea_field((string) get_post_meta($product->get_id(), self::META_SEO_DESCRIPTION, true)),
             'image_alt' => sanitize_text_field((string) get_post_meta($product->get_id(), self::META_IMAGE_ALT, true)),
+            'gallery_image_alts' => $gallery_image_alts,
         ];
     }
 
@@ -79,6 +93,18 @@ final class Skate_Shop_Catalog_Manager {
                 'description' => 'Product-specific alternative text for the primary image.',
                 'type' => 'string',
                 'readonly' => true,
+            ],
+            'gallery_image_alts' => [
+                'description' => 'Product-specific alternative text for each gallery image.',
+                'type' => 'array',
+                'readonly' => true,
+                'items' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'alt' => ['type' => 'string'],
+                    ],
+                ],
             ],
         ];
     }
@@ -201,15 +227,22 @@ final class Skate_Shop_Catalog_Manager {
         return <<<'JS'
         jQuery(function($){
             let gallery=$('#sscm-gallery').data('items') || [];
+            function syncGalleryFields(){
+                $('#sscm-gallery-ids').val(gallery.map(x=>x.id).join(','));
+                const alts={};
+                gallery.forEach(function(item){alts[String(item.id)]=item.alt || '';});
+                $('#sscm-gallery-alt-json').val(JSON.stringify(alts));
+            }
             function renderGallery(){
                 const box=$('#sscm-gallery').empty();
                 gallery.forEach(function(item,index){
                     const figure=$('<figure/>',{class:'sscm-gallery-item'}).attr('data-index',index);
                     $('<img/>',{src:item.url,alt:''}).appendTo(figure);
+                    $('<input/>',{type:'text',class:'sscm-gallery-alt',value:item.alt || '',placeholder:'متن جایگزین این تصویر','aria-label':'متن جایگزین تصویر گالری'}).on('input',function(){gallery[index].alt=$(this).val();syncGalleryFields();}).appendTo(figure);
                     $('<button/>',{type:'button',class:'button-link-delete',text:'حذف'}).on('click',function(){gallery.splice(index,1);renderGallery();}).appendTo(figure);
                     figure.appendTo(box);
                 });
-                $('#sscm-gallery-ids').val(gallery.map(x=>x.id).join(','));
+                syncGalleryFields();
                 if(box.data('ui-sortable')) box.sortable('destroy');
                 box.sortable({items:'.sscm-gallery-item',update:function(){const reordered=[];box.children('.sscm-gallery-item').each(function(){reordered.push(gallery[Number($(this).attr('data-index'))]);});gallery=reordered;renderGallery();}});
             }
@@ -222,7 +255,7 @@ final class Skate_Shop_Catalog_Manager {
             $('#sscm-gallery-add').on('click',function(e){
                 e.preventDefault();
                 const frame=wp.media({title:'انتخاب تصاویر گالری',button:{text:'افزودن تصاویر'},multiple:true,library:{type:'image'}});
-                frame.on('select',function(){frame.state().get('selection').each(function(a){const v=a.toJSON();if(!gallery.some(x=>x.id===v.id))gallery.push({id:v.id,url:v.url});});renderGallery();});
+                frame.on('select',function(){frame.state().get('selection').each(function(a){const v=a.toJSON();if(!gallery.some(x=>x.id===v.id))gallery.push({id:v.id,url:v.url,alt:''});});renderGallery();});
                 frame.open();
             });
             renderGallery();
@@ -403,11 +436,17 @@ final class Skate_Shop_Catalog_Manager {
         echo '<div class="sscm-field"><label for="sscm-short">توضیح کوتاه</label><textarea id="sscm-short" name="post_excerpt">' . esc_textarea($short) . '</textarea></div>';
         echo '<div class="sscm-field"><label for="sscm-desc">توضیحات محصول</label><textarea id="sscm-desc" name="post_content" rows="8">' . esc_textarea($description) . '</textarea></div>';
         echo '<div class="sscm-field"><label>تصویر اصلی</label><input type="hidden" id="sscm-featured-id" name="featured_image_id" value="' . esc_attr((string)$featured) . '"><img id="sscm-featured-preview" src="' . esc_url($featured ? wp_get_attachment_image_url($featured,'medium') : '') . '" style="display:' . ($featured ? 'block':'none') . ';max-width:180px;height:auto;margin:8px 0" alt=""><button type="button" class="button" id="sscm-featured">انتخاب / تغییر تصویر اصلی</button></div>';
-        $gallery_items = array_values(array_filter(array_map(function($gid) {
+        $gallery_alts = get_post_meta($product_id, self::META_GALLERY_ALTS, true);
+        if (!is_array($gallery_alts)) $gallery_alts = [];
+        $gallery_items = array_values(array_filter(array_map(function($gid) use ($gallery_alts) {
             $src = wp_get_attachment_image_url($gid, 'thumbnail');
-            return $src ? ['id' => (int) $gid, 'url' => $src] : null;
+            return $src ? [
+                'id' => (int) $gid,
+                'url' => $src,
+                'alt' => isset($gallery_alts[$gid]) ? sanitize_text_field((string) $gallery_alts[$gid]) : '',
+            ] : null;
         }, $gallery_ids)));
-        echo '<div class="sscm-field"><label>گالری تصاویر (برای تغییر ترتیب، تصاویر را بکشید)</label><input type="hidden" id="sscm-gallery-ids" name="gallery_ids" value="' . esc_attr(implode(',', $gallery_ids)) . '"><div id="sscm-gallery" class="sscm-gallery" data-items="' . esc_attr(wp_json_encode($gallery_items)) . '"></div><button type="button" class="button" id="sscm-gallery-add">افزودن تصاویر گالری</button></div>';
+        echo '<div class="sscm-field"><label>گالری تصاویر (برای تغییر ترتیب، تصاویر را بکشید)</label><input type="hidden" id="sscm-gallery-ids" name="gallery_ids" value="' . esc_attr(implode(',', $gallery_ids)) . '"><input type="hidden" id="sscm-gallery-alt-json" name="gallery_alt_json" value="' . esc_attr(wp_json_encode($gallery_alts)) . '"><div id="sscm-gallery" class="sscm-gallery" data-items="' . esc_attr(wp_json_encode($gallery_items)) . '"></div><button type="button" class="button" id="sscm-gallery-add">افزودن تصاویر گالری</button></div>';
         echo '<div class="sscm-field"><label for="sscm-alt">متن جایگزین تصویر اصلی *</label><input id="sscm-alt" name="image_alt" type="text" value="' . esc_attr($alt) . '" placeholder="توصیف واقعی تصویر" required></div>';
         echo '<details class="sscm-field" open><summary><strong>سئوی محصول</strong></summary><label for="sscm-seo-title">عنوان سئو</label><input id="sscm-seo-title" name="seo_title" type="text" value="' . esc_attr($seo_title ?: $name) . '"><label for="sscm-seo-description">توضیحات متا</label><textarea id="sscm-seo-description" name="seo_description">' . esc_textarea($seo_desc) . '</textarea></details>';
         echo '<div class="sscm-field"><label for="sscm-status">وضعیت</label><select id="sscm-status" name="post_status">';
@@ -486,6 +525,18 @@ final class Skate_Shop_Catalog_Manager {
         }
         if ($featured_id && in_array($featured_id, $gallery_ids, true)) {
             $gallery_ids = array_values(array_diff($gallery_ids, [$featured_id]));
+        }
+
+        $gallery_alt_json = isset($_POST['gallery_alt_json']) ? wp_unslash($_POST['gallery_alt_json']) : '{}';
+        $raw_gallery_alts = json_decode($gallery_alt_json, true);
+        if (!is_array($raw_gallery_alts)) wp_die('اطلاعات متن جایگزین گالری معتبر نیست.', 400);
+        $gallery_alt_map = [];
+        foreach ($gallery_ids as $attachment_id) {
+            $raw_alt = isset($raw_gallery_alts[(string) $attachment_id]) ? $raw_gallery_alts[(string) $attachment_id] : '';
+            $gallery_alt_map[$attachment_id] = sanitize_text_field((string) $raw_alt);
+            if ($status === 'publish' && $gallery_alt_map[$attachment_id] === '') {
+                wp_die('برای انتشار، متن جایگزین تمام تصاویر گالری الزامی است.', 400);
+            }
         }
 
         $post_data = [
@@ -581,10 +632,14 @@ final class Skate_Shop_Catalog_Manager {
         update_post_meta($saved_id, self::META_IMAGE_ALT, $image_alt);
         update_post_meta($saved_id, self::META_SEO_TITLE, $seo_title);
         update_post_meta($saved_id, self::META_SEO_DESCRIPTION, $seo_description);
+        update_post_meta($saved_id, self::META_GALLERY_ALTS, $gallery_alt_map);
+        $verified_gallery_alts = get_post_meta($saved_id, self::META_GALLERY_ALTS, true);
         if (
             (string) get_post_meta($saved_id, self::META_IMAGE_ALT, true) !== $image_alt ||
             (string) get_post_meta($saved_id, self::META_SEO_TITLE, true) !== $seo_title ||
-            (string) get_post_meta($saved_id, self::META_SEO_DESCRIPTION, true) !== $seo_description
+            (string) get_post_meta($saved_id, self::META_SEO_DESCRIPTION, true) !== $seo_description ||
+            !is_array($verified_gallery_alts) ||
+            $verified_gallery_alts !== $gallery_alt_map
         ) {
             wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
             wp_die('ذخیره اطلاعات تکمیلی محصول کامل نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
