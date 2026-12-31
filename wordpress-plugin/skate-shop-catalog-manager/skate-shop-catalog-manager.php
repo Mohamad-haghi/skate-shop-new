@@ -30,6 +30,7 @@ final class Skate_Shop_Catalog_Manager {
         add_action('admin_enqueue_scripts', [self::class, 'enqueue_assets']);
         add_filter('login_redirect', [self::class, 'manager_login_redirect'], 10, 3);
         add_action('admin_init', [self::class, 'restrict_manager_admin']);
+        add_filter('rest_pre_dispatch', [self::class, 'restrict_manager_rest_api'], 10, 3);
         add_filter('admin_bar_menu', [self::class, 'remove_admin_bar_items'], 999);
         add_action('woocommerce_blocks_loaded', [self::class, 'register_store_api_extension']);
     }
@@ -780,6 +781,30 @@ final class Skate_Shop_Catalog_Manager {
         }
         wp_safe_redirect(self::page_url());
         exit;
+    }
+
+    /**
+     * Keep catalog managers inside the purpose-built admin interface.
+     * The custom editor uses admin-post form handling and core media AJAX;
+     * it does not need REST write access. Blocking authenticated REST writes
+     * prevents alternate product/media mutation paths from bypassing the
+     * plugin's validation and publication safeguards.
+     */
+    public static function restrict_manager_rest_api($result, $server, $request) {
+        if (!self::is_catalog_manager() || !($request instanceof WP_REST_Request)) {
+            return $result;
+        }
+
+        $method = strtoupper($request->get_method());
+        if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+            return new WP_Error(
+                'sscm_rest_write_forbidden',
+                'برای تغییر اطلاعات از پنل مدیریت کاتالوگ استفاده کنید.',
+                ['status' => 403]
+            );
+        }
+
+        return $result;
     }
 
     public static function remove_admin_bar_items($bar): void {
