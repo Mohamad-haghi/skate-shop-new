@@ -135,16 +135,18 @@ final class Skate_Shop_Catalog_Manager {
     private static function admin_js(): string {
         return "
         jQuery(function($){
-            let gallery=[];
+            let gallery=$('#sscm-gallery').data('items') || [];
             function renderGallery(){
                 const box=$('#sscm-gallery').empty();
                 gallery.forEach(function(item,index){
-                    const figure=$('<figure/>');
+                    const figure=$('<figure/>',{class:'sscm-gallery-item'}).attr('data-index',index);
                     $('<img/>',{src:item.url,alt:''}).appendTo(figure);
                     $('<button/>',{type:'button',class:'button-link-delete',text:'حذف'}).on('click',function(){gallery.splice(index,1);renderGallery();}).appendTo(figure);
                     figure.appendTo(box);
                 });
                 $('#sscm-gallery-ids').val(gallery.map(x=>x.id).join(','));
+                if(box.data('ui-sortable')) box.sortable('destroy');
+                box.sortable({items:'.sscm-gallery-item',update:function(){const reordered=[];box.children('.sscm-gallery-item').each(function(){reordered.push(gallery[Number($(this).attr('data-index'))]);});gallery=reordered;renderGallery();}});
             }
             $('#sscm-featured').on('click',function(e){
                 e.preventDefault();
@@ -158,8 +160,6 @@ final class Skate_Shop_Catalog_Manager {
                 frame.on('select',function(){frame.state().get('selection').each(function(a){const v=a.toJSON();if(!gallery.some(x=>x.id===v.id))gallery.push({id:v.id,url:v.url});});renderGallery();});
                 frame.open();
             });
-            const existing=$('#sscm-gallery-ids').val();
-            if(existing){existing.split(',').filter(Boolean).forEach(function(id){const img=$('[data-gallery-image="'+id+'"]');if(img.length)gallery.push({id:id,url:img.attr('src')});});}
             renderGallery();
             $('#sscm-name').on('input',function(){if(!$('#sscm-seo-title').data('touched'))$('#sscm-seo-title').val($(this).val());});
             $('#sscm-seo-title').on('input',function(){$(this).data('touched',true);});
@@ -292,12 +292,11 @@ final class Skate_Shop_Catalog_Manager {
         echo '<div class="sscm-field"><label for="sscm-short">توضیح کوتاه</label><textarea id="sscm-short" name="post_excerpt">' . esc_textarea($short) . '</textarea></div>';
         echo '<div class="sscm-field"><label for="sscm-desc">توضیحات محصول</label><textarea id="sscm-desc" name="post_content" rows="8">' . esc_textarea($description) . '</textarea></div>';
         echo '<div class="sscm-field"><label>تصویر اصلی</label><input type="hidden" id="sscm-featured-id" name="featured_image_id" value="' . esc_attr((string)$featured) . '"><img id="sscm-featured-preview" src="' . esc_url($featured ? wp_get_attachment_image_url($featured,'medium') : '') . '" style="display:' . ($featured ? 'block':'none') . ';max-width:180px;height:auto;margin:8px 0" alt=""><button type="button" class="button" id="sscm-featured">انتخاب / تغییر تصویر اصلی</button></div>';
-        echo '<div class="sscm-field"><label>گالری تصاویر</label><input type="hidden" id="sscm-gallery-ids" name="gallery_ids" value="' . esc_attr(implode(',', $gallery_ids)) . '"><div id="sscm-gallery" class="sscm-gallery">';
-        foreach ($gallery_ids as $gid) {
-            $src = wp_get_attachment_image_url($gid,'thumbnail');
-            if ($src) echo '<img data-gallery-image="' . esc_attr((string)$gid) . '" src="' . esc_url($src) . '" alt="" style="display:none">';
-        }
-        echo '</div><button type="button" class="button" id="sscm-gallery-add">افزودن تصاویر گالری</button></div>';
+        $gallery_items = array_values(array_filter(array_map(function($gid) {
+            $src = wp_get_attachment_image_url($gid, 'thumbnail');
+            return $src ? ['id' => (int) $gid, 'url' => $src] : null;
+        }, $gallery_ids)));
+        echo '<div class="sscm-field"><label>گالری تصاویر (برای تغییر ترتیب، تصاویر را بکشید)</label><input type="hidden" id="sscm-gallery-ids" name="gallery_ids" value="' . esc_attr(implode(',', $gallery_ids)) . '"><div id="sscm-gallery" class="sscm-gallery" data-items="' . esc_attr(wp_json_encode($gallery_items)) . '"></div><button type="button" class="button" id="sscm-gallery-add">افزودن تصاویر گالری</button></div>';
         echo '<div class="sscm-field"><label for="sscm-alt">متن جایگزین تصویر اصلی *</label><input id="sscm-alt" name="image_alt" type="text" value="' . esc_attr($alt) . '" placeholder="توصیف واقعی تصویر" required></div>';
         echo '<details class="sscm-field" open><summary><strong>سئوی محصول</strong></summary><label for="sscm-seo-title">عنوان سئو</label><input id="sscm-seo-title" name="seo_title" type="text" value="' . esc_attr($seo_title ?: $name) . '"><label for="sscm-seo-description">توضیحات متا</label><textarea id="sscm-seo-description" name="seo_description">' . esc_textarea($seo_desc) . '</textarea></details>';
         echo '<div class="sscm-field"><label for="sscm-status">وضعیت</label><select id="sscm-status" name="post_status">';
