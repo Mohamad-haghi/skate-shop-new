@@ -32,6 +32,7 @@ final class Skate_Shop_Catalog_Manager {
         add_filter('login_redirect', [self::class, 'manager_login_redirect'], 10, 3);
         add_action('admin_init', [self::class, 'restrict_manager_admin']);
         add_filter('rest_pre_dispatch', [self::class, 'restrict_manager_rest_api'], 10, 3);
+        add_filter('ajax_query_attachments_args', [self::class, 'allow_shared_media_query']);
         add_filter('admin_bar_menu', [self::class, 'remove_admin_bar_items'], 999);
         add_action('woocommerce_blocks_loaded', [self::class, 'register_store_api_extension']);
     }
@@ -807,6 +808,19 @@ final class Skate_Shop_Catalog_Manager {
         }
         wp_safe_redirect(self::page_url());
         exit;
+    }
+
+    /**
+     * Allow catalog managers to browse the shared media library without
+     * granting edit_others_posts or attachment-edit/delete capabilities.
+     * The picker remains read-only; product-specific image use is validated
+     * again by can_use_catalog_image() during product save.
+     */
+    public static function allow_shared_media_query(array $query): array {
+        if (self::is_catalog_manager() && current_user_can('upload_files')) {
+            unset($query['author']);
+        }
+        return $query;
     }
 
     /**
