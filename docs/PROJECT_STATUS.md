@@ -102,3 +102,15 @@ All existing product information and images were declared sample content by the 
 - The planned manager is not yet implemented or deployed: no dedicated Skate Shop WordPress/WooCommerce backend exists. The public read-only Store API adapter is not an admin interface.
 - Next implementation gate: dedicated backend selection/approval, then build the simplified manager experience and test add/edit/publish/unpublish/image updates from an iPhone browser.
 - No other project's WordPress installation may be reused; no hosting or paid service has been provisioned.
+
+
+## Initial WordPress catalog manager plugin (2026-12-31)
+
+- Added `wordpress-plugin/skate-shop-catalog-manager/`: an initial Persian, mobile-oriented WooCommerce catalog-management plugin.
+- Current code includes a compact dashboard/list, product create/edit, draft/publish/archive state, category assignment and creation, featured image and gallery selection, primary image alt text, SKU, descriptions, and product SEO metadata fields.
+- Added a dedicated limited `catalog_manager` role; write handlers verify WordPress nonces and server-side capabilities.
+- Plugin is prepared in source only. It has not been installed on a WordPress site; no dedicated Skate Shop backend exists.
+- No PHP lint/runtime, WordPress integration, WooCommerce integration, mobile end-to-end, or independent security test has been run. The plugin is not approved for production use.
+- Known missing pieces: product attributes/specifications editor, in-panel preview, per-gallery-image alt-text editor, robust gallery reordering, SEO-plugin metadata integration, automatic redirects after published slug changes, and deeper capability hardening/verification.
+- No other project's WordPress installation may be reused. No hosting, domain, or paid service has been purchased or provisioned.
+- Next gate: static review and automated PHP checks where possible, then install only on a dedicated isolated test backend after that backend is separately approved.
