@@ -607,7 +607,12 @@ final class Skate_Shop_Catalog_Manager {
         ];
         if ($id) $post_data['ID'] = $id;
         $saved_id = wp_insert_post($post_data, true);
-        if (is_wp_error($saved_id)) wp_die(esc_html($saved_id->get_error_message()), 400);
+        if (is_wp_error($saved_id)) {
+            wp_die(esc_html($saved_id->get_error_message()), 400);
+        }
+        if ((int) $saved_id <= 0) {
+            wp_die('ساخت یا ذخیره اولیه محصول ناموفق بود.', 500);
+        }
 
         $assigned_terms = wp_set_object_terms($saved_id, $category_ids, 'product_cat');
         if (is_wp_error($assigned_terms)) {
@@ -620,7 +625,7 @@ final class Skate_Shop_Catalog_Manager {
         sort($stored_terms);
         sort($expected_terms);
         if ($stored_terms !== $expected_terms) {
-            wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+            self::force_draft((int) $saved_id);
             wp_die('ذخیره دسته‌بندی محصول کامل نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
         }
 
