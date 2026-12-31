@@ -130,3 +130,10 @@ All existing product information and images were declared sample content by the 
 - GitHub Actions run for commit `720901089ca607771a2709a6621f542856bb520b` completed successfully: PHP 8.2 syntax lint passed for all PHP files under `wordpress-plugin/`.
 - This is syntax validation only. It does not establish WordPress/WooCommerce runtime compatibility, capability correctness, media behavior, or mobile usability. The plugin remains uninstalled and not production-ready.
 - PR #5 remains draft and unmerged; no changes were made to `main`, the live showcase, or any other project's WordPress installation.
+
+### Product save-path hardening (2026-12-31)
+
+- SKU writes now use WooCommerce's `WC_Product::set_sku()` and `save()` instead of direct `_sku` post-meta writes. This keeps WooCommerce's product lookup data synchronized; duplicate-SKU pre-validation remains in place.
+- Product category assignment now explicitly checks the `assign_product_terms` capability and handles a `WP_Error` returned by `wp_set_object_terms()`.
+- GitHub Actions PHP 8.2 syntax lint passed for commit `49a54ab18eae41bdd5c0eeebbd894bde6bd686bb` (run 52919207313).
+- These changes are still static/source-level only. WooCommerce CRUD behavior, category permissions, rollback after partial failures, and mobile flows have not been runtime-tested.
