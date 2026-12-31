@@ -218,3 +218,62 @@ After launch:
 ## 10. Current release gate
 
 SEO implementation must not change the current public indexation state. The website remains a sample showcase with noindex enabled. This document is a roadmap, not evidence that the site currently ranks or is ready for indexing.
+
+
+## 11. Confirmed target market and first-pass keyword/competitor research (2026-12-31)
+
+### Confirmed targeting decisions
+
+- Geographic market: all of Iran.
+- Primary language: Persian only.
+- Do not create city-specific landing pages as part of the current national strategy.
+- Keep Persian spelling variants (اسکیت برد، اسکیت‌برد، اسکیت بورد) naturally represented in copy; do not create duplicate pages for spelling variants.
+- Distinguish skateboard intent from generic roller-skating intent. The standalone term «اسکیت» is broad and can attract users looking for inline/quad skates rather than skateboards.
+
+### First-pass keyword clusters
+
+Priority is qualitative and based on commercial intent, relevance to the planned catalogue, and competitor page structures. No search-volume, CPC, or keyword-difficulty figures have been verified; do not present these priorities as measured demand.
+
+| Priority | Cluster | Example Persian queries | Intended page |
+|---|---|---|---|
+| Very high | Core purchase intent | خرید اسکیت برد، خرید اسکیت‌برد، قیمت اسکیت برد، فروشگاه اسکیت برد | Main skateboard category / homepage |
+| Very high | Complete boards | اسکیت برد کامل، خرید اسکیت برد کامل، اسکیت برد آماده | Complete boards category |
+| High | Decks | تخته اسکیت برد، دک اسکیت، قیمت تخته اسکیت | Deck category |
+| High | Components | تراک اسکیت برد، چرخ اسکیت برد، بلبرینگ اسکیت برد | Separate component categories where inventory supports them |
+| High | Accessories | گریپ تیپ، پیچ و مهره اسکیت برد، آچار اسکیت برد، وکس اسکیت | Accessories category |
+| Medium-high | Skill/style | اسکیت برد مبتدی، اسکیت برد حرفه‌ای، اسکیت خیابانی | Relevant category or buying guide, only where product range supports it |
+| Medium | Footwear/apparel | کفش اسکیت برد، کفش اسکیت خیابانی | Only if actually stocked |
+| Medium | Informational | راهنمای خرید اسکیت برد، انتخاب سایز دک، تفاوت اسکیت کامل و قطعات، نگهداری اسکیت برد | Learning centre / buying guides |
+
+### Search intent and page mapping rules
+
+- Assign one primary search intent to each indexable page. Supporting synonyms and spelling variants can appear naturally on that page.
+- Do not target «اسکیت کفشی»، «اسکیت سرعت»، «اسکیت نمایشی» or other unrelated disciplines unless the business later confirms those product lines.
+- Do not create brand/model pages until actual brands, SKUs, and product availability are verified.
+- Do not create category pages for components that are not actually available.
+- Product pages should contain verified specifications, dimensions, materials, compatibility, use case, and original imagery where available. Mark unknown specifications as unknown rather than guessing.
+- Nationwide targeting does not justify fabricated shipping claims or local city pages. Shipping coverage and terms must be confirmed before they appear in SEO copy.
+
+### Competitor observations (public pages reviewed 2026-12-31)
+
+1. **Desire — https://desireshop.net/**: strongest direct specialist observed in this first-pass review. Its homepage explicitly targets skateboard purchase and educational queries; its navigation separates complete boards, decks, grip tape, trucks, wheels, bearings, hardware, tools, wax, accessories, and skateboard shoes. It also combines shop, academy, and magazine content.
+2. **SFLY — https://iransfly.com/**: broader skate specialist with a skateboard category and individual skateboard product pages, alongside inline/other skate disciplines. Product pages expose some specifications such as deck material, wheel diameter, and bearing rating; educational content also discusses skateboard components.
+3. **Skate Bazar — https://skatebazar.com/**: broader skate retailer; the reviewed homepage prominently features figure, speed, and children's skates. Treat as an indirect competitor for the current skateboard-only positioning.
+4. **Skate Iran Ski — https://skateiranski.com/**: broad sports/skate retailer with skateboard and skateboard-accessory categories alongside inline skates, scooters, skiing, and other equipment. Treat as an indirect competitor.
+
+These are qualitative observations of publicly visible pages, not a verified ranking of organic competitors or market share. Search results can vary by location, device, personalization, and time. Recheck live SERPs before final content publication.
+
+### Initial competitive opportunity
+
+- Keep the site's topical focus narrower and clearer than general skate shops: skateboards and their real components/accessories.
+- Build useful buying guides that help users choose, rather than repeating generic sales phrases.
+- Make product pages materially more useful through complete, accurate specifications, compatibility notes, intended skill level, care guidance, and original photos.
+- Build crawlable category and product URLs. A filter or modal on a single-page showcase is not a substitute for dedicated landing pages.
+- Do not claim competitor weaknesses as proven ranking gaps without page-by-page content and SERP analysis.
+
+### Research limitations and next validation
+
+- No reliable keyword-volume, CPC, or difficulty dataset has been collected yet. Use Google Search Console after launch and a suitable keyword dataset/tool before committing to volume-based forecasts.
+- This first pass uses public competitor page structures and indexed page content; it does not establish their traffic, rankings, conversion rates, backlink profiles, or sales.
+- Before final URL/content mapping, obtain the real product inventory and confirm which categories are genuinely offered.
+- Keep noindex enabled and do not publish a sitemap or remove the noindex directive until the existing launch gates are satisfied and the owner approves.
