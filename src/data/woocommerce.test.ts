@@ -20,6 +20,7 @@ describe("mapWooProduct", () => {
       imageAlt: "Deck",
       seoTitle: "دک اسکیت",
       seoDescription: "دک گرافیکی & حرفه‌ای",
+      galleryImageAlts: [],
     });
   });
 
@@ -33,6 +34,10 @@ describe("mapWooProduct", () => {
           image_alt: "دک اسکیت مشکی از نمای بالا",
           seo_title: "خرید دک اسکیت حرفه‌ای",
           seo_description: "مشخصات و راهنمای انتخاب دک اسکیت",
+          gallery_image_alts: [
+            { id: 501, alt: "نمای نزدیک سطح دک" },
+            { id: 502, alt: "<strong>نمای زیر دک</strong>" },
+          ],
         },
       },
     });
@@ -40,6 +45,10 @@ describe("mapWooProduct", () => {
     expect(result.imageAlt).toBe("دک اسکیت مشکی از نمای بالا");
     expect(result.seoTitle).toBe("خرید دک اسکیت حرفه‌ای");
     expect(result.seoDescription).toBe("مشخصات و راهنمای انتخاب دک اسکیت");
+    expect(result.galleryImageAlts).toEqual([
+      { id: 501, alt: "نمای نزدیک سطح دک" },
+      { id: 502, alt: "نمای زیر دک" },
+    ]);
   });
 
   it("uses safe fallbacks when optional media and descriptions are missing", () => {
@@ -51,6 +60,7 @@ describe("mapWooProduct", () => {
     expect(result.imageAlt).toBe("");
     expect(result.seoTitle).toBe("محصول");
     expect(result.seoDescription).toBe("");
+    expect(result.galleryImageAlts).toEqual([]);
   });
 
   it("does not preserve HTML markup in descriptions", () => {
