@@ -111,7 +111,7 @@ final class Skate_Shop_Catalog_Manager {
         wp_enqueue_script('jquery');
         wp_enqueue_script('jquery-ui-sortable');
         wp_add_inline_style('common', self::admin_css());
-        wp_add_inline_script('jquery-core', self::admin_js());
+        wp_add_inline_script('jquery-ui-sortable', self::admin_js());
     }
 
     private static function admin_css(): string {
