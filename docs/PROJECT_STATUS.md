@@ -205,3 +205,11 @@ All existing product information and images were declared sample content by the 
 - Rationale: WordPress core product/media REST routes can provide alternate mutation paths that do not pass through the custom catalog editor's required image-alt, product-save verification, and fail-closed publication flow. The dedicated manager page uses nonce-protected admin form handling and WordPress core media AJAX instead.
 - This is a source-level boundary only. It still requires runtime tests to confirm WordPress media picker/upload compatibility and verify REST read/write behavior on the isolated WordPress + WooCommerce environment.
 - Code commit: `9567bcc06a68d894a2cf39298b4adddc2387273a`. No merge or main-branch change.
+
+
+### Catalog manager role synchronization (2026-12-31)
+
+- Added `ensure_catalog_manager_role()` and run it during WordPress initialization as well as plugin activation.
+- The role is reconciled against an explicit capability allowlist. Existing role records are updated after plugin upgrades, and capabilities outside the allowlist are removed to prevent stale or accidentally added privileges.
+- The allowlist remains limited to read, media upload, product edit/publish, and product category management capabilities. No delete, settings, users, plugins, themes, orders, customers, or payment capabilities are granted.
+- Code commit: `a28905d41897a43f927b78507752ec014cf54a76`. Runtime capability tests still require the isolated WordPress + WooCommerce environment.
