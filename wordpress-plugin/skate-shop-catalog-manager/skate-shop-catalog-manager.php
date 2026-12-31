@@ -413,6 +413,9 @@ final class Skate_Shop_Catalog_Manager {
             }
         }
         if (!$category_ids) wp_die('حداقل یک دسته‌بندی انتخاب کنید.', 400);
+        if (!current_user_can('assign_product_terms')) {
+            wp_die('اجازه تخصیص دسته‌بندی به محصول را ندارید.', 403);
+        }
         foreach ($category_ids as $term_id) {
             if (!term_exists($term_id, 'product_cat')) wp_die('دسته‌بندی انتخاب‌شده معتبر نیست.', 400);
         }
@@ -446,7 +449,10 @@ final class Skate_Shop_Catalog_Manager {
         $saved_id = wp_insert_post($post_data, true);
         if (is_wp_error($saved_id)) wp_die(esc_html($saved_id->get_error_message()), 400);
 
-        wp_set_object_terms($saved_id, $category_ids, 'product_cat');
+        $assigned_terms = wp_set_object_terms($saved_id, $category_ids, 'product_cat');
+        if (is_wp_error($assigned_terms)) {
+            wp_die(esc_html($assigned_terms->get_error_message()), 400);
+        }
         if ($featured_id) {
             set_post_thumbnail($saved_id, $featured_id);
             // Keep the product-specific alt text in product meta; do not overwrite
