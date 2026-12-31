@@ -111,6 +111,8 @@ All existing product information and images were declared sample content by the 
 - Added a dedicated limited `catalog_manager` role; write handlers verify WordPress nonces and server-side capabilities.
 - Plugin is prepared in source only. It has not been installed on a WordPress site; no dedicated Skate Shop backend exists.
 - No PHP lint/runtime, WordPress integration, WooCommerce integration, mobile end-to-end, or independent security test has been run. The plugin is not approved for production use.
-- Known missing pieces: product attributes/specifications editor, in-panel preview, per-gallery-image alt-text editor, robust gallery reordering, SEO-plugin metadata integration, automatic redirects after published slug changes, and deeper capability hardening/verification.
+- Known missing pieces: per-gallery-image alt-text editor, integration with a specific SEO plugin's metadata contract, automatic redirects after published slug changes, and deeper capability hardening/verification. Product attributes/specifications, published-product preview link, and drag-and-drop gallery ordering have been added to the initial source but remain runtime-unverified.
 - No other project's WordPress installation may be reused. No hosting, domain, or paid service has been purchased or provisioned.
 - Next gate: static review and automated PHP checks where possible, then install only on a dedicated isolated test backend after that backend is separately approved.
+
+- Added `.github/workflows/php-plugin-lint.yml` to run PHP syntax lint for plugin PHP files on relevant pushes and pull requests. A workflow file is configured; no completed run result is claimed yet.
