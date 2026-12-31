@@ -311,11 +311,11 @@ final class Skate_Shop_Catalog_Manager {
             return;
         }
 
-        $edit_id = isset($_GET['product_id']) ? absint($_GET['product_id']) : 0;
-        $search = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
-        $status_filter = isset($_GET['state']) ? sanitize_key($_GET['state']) : 'all';
-        $category_filter = isset($_GET['product_cat']) ? absint($_GET['product_cat']) : 0;
-        $current_page = isset($_GET['sscm_page']) ? max(1, absint($_GET['sscm_page'])) : 1;
+        $edit_id = isset($_GET['product_id']) && is_scalar($_GET['product_id']) ? absint((string) $_GET['product_id']) : 0;
+        $search = isset($_GET['s']) && is_string($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
+        $status_filter = isset($_GET['state']) && is_string($_GET['state']) ? sanitize_key(wp_unslash($_GET['state'])) : 'all';
+        $category_filter = isset($_GET['product_cat']) && is_scalar($_GET['product_cat']) ? absint((string) $_GET['product_cat']) : 0;
+        $current_page = isset($_GET['sscm_page']) && is_scalar($_GET['sscm_page']) ? max(1, absint((string) $_GET['sscm_page'])) : 1;
 
         echo '<div class="wrap sscm-wrap">';
         echo '<div class="sscm-header"><div><h1>مدیریت کاتالوگ</h1><p>مدیریت محصولات و تصاویر؛ بدون سفارش، پرداخت یا فروش آنلاین.</p></div><a class="button button-primary button-hero" href="' . esc_url(self::page_url(['action' => 'new'])) . '">افزودن محصول</a></div>';
@@ -503,7 +503,8 @@ final class Skate_Shop_Catalog_Manager {
     public static function handle_save(): void {
         if (isset($_POST['sscm_add_category'])) {
             if (!self::can_manage() || !current_user_can('manage_product_terms')) wp_die('اجازه مدیریت دسته‌بندی‌ها را ندارید.', 403);
-            if (!isset($_POST['sscm_category_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sscm_category_nonce'])), 'sscm_add_category')) wp_die('درخواست معتبر نیست.', 403);
+            if (!isset($_POST['sscm_category_nonce']) || !is_string($_POST['sscm_category_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sscm_category_nonce'])), 'sscm_add_category')) wp_die('درخواست معتبر نیست.', 403);
+            if (isset($_POST['sscm_category_name']) && !is_string($_POST['sscm_category_name'])) wp_die('نام دسته‌بندی معتبر نیست.', 400);
             $name = isset($_POST['sscm_category_name']) ? sanitize_text_field(wp_unslash($_POST['sscm_category_name'])) : '';
             if ($name === '') wp_die('نام دسته‌بندی الزامی است.', 400);
             $created = wp_insert_term($name, 'product_cat');
@@ -513,7 +514,7 @@ final class Skate_Shop_Catalog_Manager {
         }
         if (!isset($_POST['sscm_save'])) return;
         if (!self::can_manage()) wp_die('دسترسی غیرمجاز.', 403);
-        if (!isset($_POST['sscm_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sscm_nonce'])), self::NONCE_ACTION)) {
+        if (!isset($_POST['sscm_nonce']) || !is_string($_POST['sscm_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sscm_nonce'])), self::NONCE_ACTION)) {
             wp_die('درخواست معتبر نیست. صفحه را تازه‌سازی و دوباره تلاش کنید.', 403);
         }
         if (!class_exists('WooCommerce')) wp_die('WooCommerce فعال نیست.', 400);
