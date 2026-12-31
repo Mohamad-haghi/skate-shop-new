@@ -66,6 +66,11 @@ final class Skate_Shop_Catalog_Manager {
         ]);
     }
 
+    private static function is_catalog_manager(): bool {
+        $user = wp_get_current_user();
+        return in_array('catalog_manager', (array) $user->roles, true);
+    }
+
     private static function can_manage(): bool {
         return current_user_can('edit_products') && current_user_can('upload_files');
     }
@@ -386,7 +391,7 @@ final class Skate_Shop_Catalog_Manager {
     }
 
     public static function restrict_manager_admin(): void {
-        if (!is_admin() || !current_user_can('catalog_manager') || (defined('DOING_AJAX') && DOING_AJAX)) return;
+        if (!is_admin() || !self::is_catalog_manager() || (defined('DOING_AJAX') && DOING_AJAX)) return;
         global $pagenow;
         $allowed = ['admin.php', 'profile.php', 'async-upload.php'];
         if (in_array($pagenow, $allowed, true)) {
@@ -401,7 +406,7 @@ final class Skate_Shop_Catalog_Manager {
     }
 
     public static function remove_admin_bar_items($bar): void {
-        if (!current_user_can('catalog_manager')) return;
+        if (!self::is_catalog_manager()) return;
         foreach (['wp-logo','site-name','updates','comments','new-content','customize'] as $node) {
             $bar->remove_node($node);
         }
