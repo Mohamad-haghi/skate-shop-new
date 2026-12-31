@@ -426,7 +426,7 @@ final class Skate_Shop_Catalog_Manager {
 
     public static function handle_save(): void {
         if (isset($_POST['sscm_add_category'])) {
-            if (!current_user_can('manage_product_terms')) wp_die('اجازه مدیریت دسته‌بندی‌ها را ندارید.', 403);
+            if (!self::can_manage() || !current_user_can('manage_product_terms')) wp_die('اجازه مدیریت دسته‌بندی‌ها را ندارید.', 403);
             if (!isset($_POST['sscm_category_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sscm_category_nonce'])), 'sscm_add_category')) wp_die('درخواست معتبر نیست.', 403);
             $name = isset($_POST['sscm_category_name']) ? sanitize_text_field(wp_unslash($_POST['sscm_category_name'])) : '';
             if ($name === '') wp_die('نام دسته‌بندی الزامی است.', 400);
@@ -504,19 +504,48 @@ final class Skate_Shop_Catalog_Manager {
 
         $assigned_terms = wp_set_object_terms($saved_id, $category_ids, 'product_cat');
         if (is_wp_error($assigned_terms)) {
+            wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
             wp_die(esc_html($assigned_terms->get_error_message()), 400);
         }
-        if ($featured_id) {
-            set_post_thumbnail($saved_id, $featured_id);
-            // Keep the product-specific alt text in product meta; do not overwrite
-            // the shared attachment alt text, which may be used by other products.
-        } else {
-            delete_post_thumbnail($saved_id);
+        $stored_terms = wp_get_object_terms($saved_id, 'product_cat', ['fields' => 'ids']);
+        $stored_terms = is_wp_error($stored_terms) ? [] : array_map('intval', $stored_terms);
+        $expected_terms = array_map('intval', $category_ids);
+        sort($stored_terms);
+        sort($expected_terms);
+        if ($stored_terms !== $expected_terms) {
+            wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+            wp_die('ذخیره دسته‌بندی محصول کامل نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
         }
 
-        update_post_meta($saved_id, '_product_image_gallery', implode(',', $gallery_ids));
-        $wc_product = wc_get_product($saved_id);
-        if ($wc_product) {
+        if ($featured_id) {
+            set_post_thumbnail($saved_id, $featured_id);
+            // Keep product-specific alt text in product meta; do not overwrite
+            // the shared attachment alt text used by other products.
+            if ((int) get_post_thumbnail_id($saved_id) !== $featured_id) {
+                wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+                wp_die('ذخیره تصویر اصلی کامل نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
+            }
+        } else {
+            delete_post_thumbnail($saved_id);
+            if (get_post_thumbnail_id($saved_id)) {
+                wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+                wp_die('حذف تصویر اصلی کامل نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
+            }
+        }
+
+        $gallery_value = implode(',', $gallery_ids);
+        update_post_meta($saved_id, '_product_image_gallery', $gallery_value);
+        if ((string) get_post_meta($saved_id, '_product_image_gallery', true) !== $gallery_value) {
+            wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+            wp_die('ذخیره گالری تصاویر کامل نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
+        }
+
+        try {
+            $wc_product = wc_get_product($saved_id);
+            if (!$wc_product) {
+                throw new RuntimeException('WooCommerce product could not be loaded.');
+            }
+
             $attributes = [];
             $raw_attributes = isset($_POST['product_attributes']) ? sanitize_textarea_field(wp_unslash($_POST['product_attributes'])) : '';
             foreach (preg_split('/\r\n|\r|\n/', $raw_attributes) as $line) {
@@ -533,33 +562,33 @@ final class Skate_Shop_Catalog_Manager {
             }
             $wc_product->set_attributes($attributes);
 
-            // Use WooCommerce CRUD for SKU writes so its product lookup table
-            // stays synchronized (direct post-meta writes bypass that data store).
-            if (isset($_POST['sku'])) {
-                $sku = sanitize_text_field(wp_unslash($_POST['sku']));
-                $wc_product->set_sku($sku);
+            // Use WooCommerce CRUD for SKU writes so lookup data stays synchronized.
+            $sku = isset($_POST['sku']) ? sanitize_text_field(wp_unslash($_POST['sku'])) : '';
+            $wc_product->set_sku($sku);
+            $wc_product->save();
+
+            $verified_product = wc_get_product($saved_id);
+            if (!$verified_product || (string) $verified_product->get_sku() !== $sku) {
+                throw new RuntimeException('WooCommerce product data did not persist.');
             }
-            try {
-                $wc_product->save();
-            } catch (Throwable $error) {
-                // A failed WooCommerce data-store write must never leave a
-                // partially updated product publicly published.
-                wp_update_post([
-                    'ID' => $saved_id,
-                    'post_status' => 'draft',
-                ]);
-                wp_die('ذخیره اطلاعات محصول در ووکامرس ناموفق بود. محصول برای جلوگیری از انتشار ناقص به پیش‌نویس برگشت.', 500);
-            }
-        } else {
-            wp_update_post([
-                'ID' => $saved_id,
-                'post_status' => 'draft',
-            ]);
-            wp_die('ذخیره‌سازی اطلاعات محصول در ووکامرس انجام نشد. محصول به پیش‌نویس برگشت.', 500);
+        } catch (Throwable $error) {
+            wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+            wp_die('ذخیره اطلاعات محصول در ووکامرس ناموفق بود. محصول به پیش‌نویس برگشت.', 500);
         }
+
+        $seo_title = isset($_POST['seo_title']) ? sanitize_text_field(wp_unslash($_POST['seo_title'])) : '';
+        $seo_description = isset($_POST['seo_description']) ? sanitize_textarea_field(wp_unslash($_POST['seo_description'])) : '';
         update_post_meta($saved_id, self::META_IMAGE_ALT, $image_alt);
-        update_post_meta($saved_id, self::META_SEO_TITLE, isset($_POST['seo_title']) ? sanitize_text_field(wp_unslash($_POST['seo_title'])) : '');
-        update_post_meta($saved_id, self::META_SEO_DESCRIPTION, isset($_POST['seo_description']) ? sanitize_textarea_field(wp_unslash($_POST['seo_description'])) : '');
+        update_post_meta($saved_id, self::META_SEO_TITLE, $seo_title);
+        update_post_meta($saved_id, self::META_SEO_DESCRIPTION, $seo_description);
+        if (
+            (string) get_post_meta($saved_id, self::META_IMAGE_ALT, true) !== $image_alt ||
+            (string) get_post_meta($saved_id, self::META_SEO_TITLE, true) !== $seo_title ||
+            (string) get_post_meta($saved_id, self::META_SEO_DESCRIPTION, true) !== $seo_description
+        ) {
+            wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+            wp_die('ذخیره اطلاعات تکمیلی محصول کامل نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
+        }
 
         // Publish/archive only after the complete save path has succeeded.
         $final_status = wp_update_post([
