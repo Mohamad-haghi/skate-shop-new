@@ -289,6 +289,18 @@ final class Skate_Shop_Catalog_Manager {
             echo '<option value="' . esc_attr((string)$term->term_id) . '" ' . selected(in_array((int)$term->term_id,$selected_cats,true),true,false) . '>' . esc_html($term->name) . '</option>';
         }
         echo '</select><small>برای ساخت دسته جدید، از بخش دسته‌بندی‌های ووکامرس و با دسترسی مدیر سایت استفاده کنید.</small></div>';
+        $attribute_lines = [];
+        if ($product_id && function_exists('wc_get_product')) {
+            $wc_product = wc_get_product($product_id);
+            if ($wc_product) {
+                foreach ($wc_product->get_attributes() as $attribute) {
+                    if ($attribute instanceof WC_Product_Attribute && !$attribute->is_taxonomy()) {
+                        $attribute_lines[] = $attribute->get_name() . ': ' . implode('، ', $attribute->get_options());
+                    }
+                }
+            }
+        }
+        echo '<div class="sscm-field"><label for="sscm-attributes">ویژگی‌ها و مشخصات فنی (هر خط: ویژگی: مقدار)</label><textarea id="sscm-attributes" name="product_attributes" placeholder="عرض دک: ۸ اینچ&#10;قطر چرخ: ۵۴ میلی‌متر">' . esc_textarea(implode("\n", $attribute_lines)) . '</textarea><small>فقط مشخصات تأییدشده را وارد کنید.</small></div>';
         echo '<div class="sscm-field"><label for="sscm-short">توضیح کوتاه</label><textarea id="sscm-short" name="post_excerpt">' . esc_textarea($short) . '</textarea></div>';
         echo '<div class="sscm-field"><label for="sscm-desc">توضیحات محصول</label><textarea id="sscm-desc" name="post_content" rows="8">' . esc_textarea($description) . '</textarea></div>';
         echo '<div class="sscm-field"><label>تصویر اصلی</label><input type="hidden" id="sscm-featured-id" name="featured_image_id" value="' . esc_attr((string)$featured) . '"><img id="sscm-featured-preview" src="' . esc_url($featured ? wp_get_attachment_image_url($featured,'medium') : '') . '" style="display:' . ($featured ? 'block':'none') . ';max-width:180px;height:auto;margin:8px 0" alt=""><button type="button" class="button" id="sscm-featured">انتخاب / تغییر تصویر اصلی</button></div>';
@@ -386,6 +398,25 @@ final class Skate_Shop_Catalog_Manager {
         $gallery = isset($_POST['gallery_ids']) ? array_values(array_unique(array_filter(array_map('absint', explode(',', sanitize_text_field(wp_unslash($_POST['gallery_ids']))))))) : [];
         $gallery = array_filter($gallery, 'wp_attachment_is_image');
         update_post_meta($saved_id, '_product_image_gallery', implode(',', $gallery));
+        $wc_product = wc_get_product($saved_id);
+        if ($wc_product) {
+            $attributes = [];
+            $raw_attributes = isset($_POST['product_attributes']) ? sanitize_textarea_field(wp_unslash($_POST['product_attributes'])) : '';
+            foreach (preg_split('/\r\n|\r|\n/', $raw_attributes) as $line) {
+                if (strpos($line, ':') === false) continue;
+                [$attribute_name, $attribute_value] = array_map('trim', explode(':', $line, 2));
+                if ($attribute_name === '' || $attribute_value === '') continue;
+                $attribute = new WC_Product_Attribute();
+                $attribute->set_name($attribute_name);
+                $attribute->set_options(array_map('trim', explode(',', str_replace('،', ',', $attribute_value))));
+                $attribute->set_position(count($attributes));
+                $attribute->set_visible(true);
+                $attribute->set_variation(false);
+                $attributes[] = $attribute;
+            }
+            $wc_product->set_attributes($attributes);
+            $wc_product->save();
+        }
         update_post_meta($saved_id, self::META_IMAGE_ALT, $image_alt);
         update_post_meta($saved_id, self::META_SEO_TITLE, isset($_POST['seo_title']) ? sanitize_text_field(wp_unslash($_POST['seo_title'])) : '');
         update_post_meta($saved_id, self::META_SEO_DESCRIPTION, isset($_POST['seo_description']) ? sanitize_textarea_field(wp_unslash($_POST['seo_description'])) : '');
