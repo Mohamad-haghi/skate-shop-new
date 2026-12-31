@@ -187,3 +187,13 @@ All existing product information and images were declared sample content by the 
 - Added post-save read-back verification for custom WooCommerce product attributes, alongside the existing SKU verification.
 - Corrected the plugin README to reflect the implemented per-gallery-image alt-text editor and the remaining iPhone touch/runtime verification requirement.
 - These are source-level changes on `admin-panel-plugin` only. No PHP lint run for this latest commit, WordPress/WooCommerce runtime test, capability-boundary test, or mobile test has yet been confirmed.
+
+
+### Admin boundary and save fail-closed review (2026-12-31)
+
+- Replaced the blanket authenticated admin-AJAX bypass for the `catalog_manager` role with an explicit allowlist limited to WordPress media actions: `query-attachments`, `get-attachment`, and `upload-attachment`. Other AJAX actions are denied; allowed actions also require `upload_files` and retain WordPress core nonce/capability checks.
+- Hardened manager query parameters against nested/non-scalar values.
+- Product creation now rejects a non-positive insert result, not only a `WP_Error`.
+- All detected partial-save fallback paths use the shared `force_draft()` helper and verify the resulting status.
+- The manager role remains limited to catalog/media/category capabilities; it is not granted `manage_options`, user management, plugin/theme management, WooCommerce settings, order, customer, or payment capabilities.
+- GitHub Actions PHP lint for commit `0ab49ce` was observed queued at run `52941648966`; final completion status is pending. No runtime WordPress/WooCommerce or AJAX integration test has been performed.
