@@ -125,3 +125,12 @@ All existing product information and images were declared sample content by the 
 - No search-volume, CPC, difficulty, traffic, ranking, or sales metrics are claimed; these require separate measurement/data.
 - Strategy prioritizes skateboard-specific intent and avoids conflating it with inline/roller-skate searches.
 - SEO research remains documentation-only. noindex remains enabled; no sitemap, live metadata, public behavior, or deployment settings were changed.
+
+
+## SEO-ready architecture foundation update (2026-12-31)
+
+- Expanded docs/SEO_STRATEGY.md with proposed stable route patterns for home, categories, products, guides, and verified business pages.
+- Defined the page-level SEO metadata contract, initial-HTML rendering requirements, canonical and 404 behavior, sitemap eligibility rules, and product-editor SEO workflow.
+- Added automated acceptance criteria for metadata uniqueness, canonical correctness, environment-specific noindex, sitemap eligibility, crawlable links, direct route loading, 404s, and structured data.
+- These are architecture requirements, not claims of completed route/rendering implementation. Current showcase remains sample-only and noindex.
+- No live metadata, public routes, sitemap, robots settings, deployment, or indexing state was changed.
