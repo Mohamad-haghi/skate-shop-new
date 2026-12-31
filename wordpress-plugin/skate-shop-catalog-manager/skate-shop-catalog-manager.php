@@ -225,7 +225,11 @@ final class Skate_Shop_Catalog_Manager {
                 if (!$wp_query->get('sscm_catalog_search')) return $search_sql;
                 $base_search = preg_replace('/^\\s*AND\\s*/', '', $search_sql);
                 if ($base_search === '') $base_search = '1=0';
-                return ' AND ((' . $base_search . ') OR EXISTS (SELECT 1 FROM ' . $wpdb->postmeta . ' sscm_sku_meta WHERE sscm_sku_meta.post_id = ' . $wpdb->posts . ".ID AND sscm_sku_meta.meta_key = '_sku' AND sscm_sku_meta.meta_value LIKE '" . esc_sql($wpdb->esc_like($search) ? $sku_like : $sku_like) . "'))";
+                $sku_condition = $wpdb->prepare(
+                    "EXISTS (SELECT 1 FROM {$wpdb->postmeta} sscm_sku_meta WHERE sscm_sku_meta.post_id = {$wpdb->posts}.ID AND sscm_sku_meta.meta_key = '_sku' AND sscm_sku_meta.meta_value LIKE %s)",
+                    $sku_like
+                );
+                return ' AND ((' . $base_search . ') OR ' . $sku_condition . ')';
             };
             $args['sscm_catalog_search'] = true;
             add_filter('posts_search', $sku_search_filter, 10, 2);
