@@ -742,11 +742,32 @@ final class Skate_Shop_Catalog_Manager {
     }
 
     public static function restrict_manager_admin(): void {
-        if (!is_admin() || !self::is_catalog_manager() || (defined('DOING_AJAX') && DOING_AJAX)) return;
+        if (!is_admin() || !self::is_catalog_manager()) {
+            return;
+        }
+
+        // admin-ajax.php is not a blanket exception: allow only the core media
+        // actions needed by the catalog picker/uploader. Other AJAX actions
+        // must not become an alternate route into unrelated admin features.
+        if (defined('DOING_AJAX') && DOING_AJAX) {
+            $allowed_ajax_actions = [
+                'query-attachments',
+                'get-attachment',
+                'upload-attachment',
+            ];
+            $ajax_action = isset($_REQUEST['action']) && is_string($_REQUEST['action'])
+                ? sanitize_key(wp_unslash($_REQUEST['action']))
+                : '';
+            if (!in_array($ajax_action, $allowed_ajax_actions, true) || !current_user_can('upload_files')) {
+                wp_die('دسترسی به این عملیات مجاز نیست.', 403);
+            }
+            return;
+        }
+
         global $pagenow;
         $allowed = ['admin.php', 'profile.php', 'async-upload.php'];
         if (in_array($pagenow, $allowed, true)) {
-            if ($pagenow === 'admin.php' && (!isset($_GET['page']) || sanitize_key($_GET['page']) !== self::MENU_SLUG)) {
+            if ($pagenow === 'admin.php' && (!isset($_GET['page']) || !is_string($_GET['page']) || sanitize_key(wp_unslash($_GET['page'])) !== self::MENU_SLUG)) {
                 wp_safe_redirect(self::page_url());
                 exit;
             }
