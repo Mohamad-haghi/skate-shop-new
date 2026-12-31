@@ -11,6 +11,9 @@ export type ShowcaseProduct = {
   category: string;
   description: string;
   image: string;
+  imageAlt: string;
+  seoTitle: string;
+  seoDescription: string;
 };
 
 type StoreApiImage = {
@@ -33,6 +36,13 @@ export type StoreApiProduct = {
   images?: StoreApiImage[];
   categories?: StoreApiCategory[];
   is_purchasable?: boolean;
+  extensions?: {
+    "skate-shop-catalog-manager"?: {
+      image_alt?: string;
+      seo_title?: string;
+      seo_description?: string;
+    };
+  };
 };
 
 const CATEGORY_BY_SLUG: Record<string, string> = {
@@ -102,6 +112,17 @@ export function mapWooProduct(product: StoreApiProduct): ShowcaseProduct {
     category: mapCategory(product.categories),
     description,
     image: safeImageUrl(product.images),
+    imageAlt: plainText(
+      product.extensions?.["skate-shop-catalog-manager"]?.image_alt
+        || product.images?.find((item) => item.src)?.alt
+        || "",
+    ),
+    seoTitle: plainText(
+      product.extensions?.["skate-shop-catalog-manager"]?.seo_title || product.name,
+    ),
+    seoDescription: plainText(
+      product.extensions?.["skate-shop-catalog-manager"]?.seo_description || description,
+    ),
   };
 }
 
