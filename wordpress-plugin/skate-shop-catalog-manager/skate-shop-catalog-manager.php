@@ -409,8 +409,9 @@ final class Skate_Shop_Catalog_Manager {
             echo '<option value="' . esc_attr($key) . '" ' . selected($status_filter,$key,false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select><select name="product_cat"><option value="0">همه دسته‌ها</option>';
-        foreach (get_terms(['taxonomy'=>'product_cat','hide_empty'=>false]) as $term) {
-            if (is_wp_error($term)) continue;
+        $available_categories = get_terms(['taxonomy'=>'product_cat','hide_empty'=>false]);
+        if (is_wp_error($available_categories)) $available_categories = [];
+        foreach ($available_categories as $term) {
             echo '<option value="' . esc_attr((string)$term->term_id) . '" ' . selected($category_filter,(int)$term->term_id,false) . '>' . esc_html($term->name) . '</option>';
         }
         echo '</select><button class="button">اعمال فیلتر</button></form>';
@@ -465,7 +466,10 @@ final class Skate_Shop_Catalog_Manager {
         $slug = $product ? $product->post_name : '';
         $status = $product ? $product->post_status : 'draft';
         $featured = $product_id ? get_post_thumbnail_id($product_id) : 0;
-        $gallery_ids = $product_id ? array_filter(array_map('absint', explode(',', (string)get_post_meta($product_id, '_product_image_gallery', true)))) : [];
+        $gallery_meta = $product_id ? get_post_meta($product_id, '_product_image_gallery', true) : '';
+        $gallery_ids = is_string($gallery_meta)
+            ? array_filter(array_map('absint', explode(',', $gallery_meta)))
+            : [];
         $sku = $product_id ? get_post_meta($product_id, '_sku', true) : '';
         $seo_title = $product_id ? get_post_meta($product_id, self::META_SEO_TITLE, true) : '';
         $seo_desc = $product_id ? get_post_meta($product_id, self::META_SEO_DESCRIPTION, true) : '';
@@ -481,8 +485,9 @@ final class Skate_Shop_Catalog_Manager {
         echo '<div class="sscm-field"><label for="sscm-slug">آدرس محصول (لاتین یا فارسی)</label><input id="sscm-slug" name="post_name" type="text" value="' . esc_attr($slug) . '"><small>تغییر آدرس محصول منتشرشده ممکن است به تغییر مسیر نیاز داشته باشد.</small></div>';
         echo '<div class="sscm-field"><label for="sscm-sku">شناسه / SKU (اختیاری)</label><input id="sscm-sku" name="sku" type="text" value="' . esc_attr($sku) . '"></div>';
         echo '<div class="sscm-field"><label for="sscm-cats">دسته‌بندی *</label><select id="sscm-cats" name="product_cat[]" multiple required>';
-        foreach (get_terms(['taxonomy'=>'product_cat','hide_empty'=>false]) as $term) {
-            if (is_wp_error($term)) continue;
+        $available_categories = get_terms(['taxonomy'=>'product_cat','hide_empty'=>false]);
+        if (is_wp_error($available_categories)) $available_categories = [];
+        foreach ($available_categories as $term) {
             echo '<option value="' . esc_attr((string)$term->term_id) . '" ' . selected(in_array((int)$term->term_id,$selected_cats,true),true,false) . '>' . esc_html($term->name) . '</option>';
         }
         echo '</select><small>برای ساخت دسته جدید، از بخش دسته‌بندی‌های ووکامرس و با دسترسی مدیر سایت استفاده کنید.</small></div>';
@@ -508,7 +513,9 @@ final class Skate_Shop_Catalog_Manager {
             return $src ? [
                 'id' => (int) $gid,
                 'url' => $src,
-                'alt' => isset($gallery_alts[$gid]) ? sanitize_text_field((string) $gallery_alts[$gid]) : '',
+                'alt' => isset($gallery_alts[$gid]) && is_scalar($gallery_alts[$gid])
+                    ? sanitize_text_field((string) $gallery_alts[$gid])
+                    : '',
             ] : null;
         }, $gallery_ids)));
         echo '<div class="sscm-field"><label>گالری تصاویر (برای تغییر ترتیب، تصاویر را بکشید)</label><input type="hidden" id="sscm-gallery-ids" name="gallery_ids" value="' . esc_attr(implode(',', $gallery_ids)) . '"><input type="hidden" id="sscm-gallery-alt-json" name="gallery_alt_json" value="' . esc_attr(wp_json_encode($gallery_alts)) . '"><div id="sscm-gallery" class="sscm-gallery" data-items="' . esc_attr(wp_json_encode($gallery_items)) . '"></div><button type="button" class="button" id="sscm-gallery-add">افزودن تصاویر گالری</button></div>';
