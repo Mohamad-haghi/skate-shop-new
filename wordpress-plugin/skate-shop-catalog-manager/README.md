@@ -4,14 +4,14 @@ A small Persian, mobile-first WordPress admin plugin for managing a WooCommerce 
 
 ## Current scope
 
-- Persian admin page with a compact dashboard and searchable product list.
+- Persian admin page with a compact dashboard, searchable product list, category/status filters, and 30-item pagination.
 - Create/edit WooCommerce products.
 - Draft, publish (only when the user has `publish_products`), and archive products.
 - Assign existing product categories and create new categories.
 - Set product name, slug, SKU, short/full description, featured image, drag-sortable gallery, primary-image alt text, SEO title and meta description.
 - Show a preview link for published products.
 - A dedicated `catalog_manager` role with limited product/media/category capabilities.
-- Nonce verification, server-side capability checks, input sanitization, output escaping, HTTPS-independent WordPress media handling.
+- Nonce verification, server-side capability checks, input sanitization, output escaping, image-only attachment validation, and controlled use of the shared media library.
 
 ## Explicitly out of scope
 
@@ -43,7 +43,7 @@ Do not install this plugin on another project's WordPress site. Do not put admin
 - Per-gallery-image alt-text editing is not yet included. Gallery drag sorting has not been tested on touch devices.
 - SEO values are saved as product metadata; integration with a particular SEO plugin's metadata contract is not implemented.
 - Changing an already-published slug displays a warning but does not create a redirect automatically.
-- The role is intentionally narrow, but actual WordPress/WooCommerce capability behavior must be tested on the chosen dedicated site before use.
+- The role is intentionally narrow, but actual WordPress/WooCommerce capability behavior and the shared-media authorization policy must be tested on the chosen dedicated site before use.
 - No PHP runtime, WordPress instance, WooCommerce instance, or mobile end-to-end environment was available during repository preparation. Do not treat static review as runtime/security acceptance.
 
 ## Security and release gate
