@@ -246,3 +246,13 @@ All existing product information and images were declared sample content by the 
 - Pull-request validation run `53017650392` completed successfully: locked dependency installation, `tsc --noEmit`, all Vitest unit tests, and Vite production build passed.
 - PHP lint also passed on the same PR head in run `53017650424`.
 - These checks validate the React adapter and source syntax. They do not substitute for a live WordPress/WooCommerce integration or browser/mobile runtime test.
+
+
+### Store API payload validation follow-up (2026-12-31)
+
+- Static review found that the adapter trusted nested JSON shapes after checking only that the top-level response was an array. A malformed product, image, category, extension, or gallery-alt entry could otherwise cause an uncontrolled runtime exception.
+- Added runtime shape validation before mapping each product. Malformed product objects and nested structures now fail with controlled, field-specific errors; absent/null optional image and category collections retain safe fallbacks.
+- Added Vitest cases for malformed products, images, categories, and gallery-alt metadata.
+- The first validation run exposed a missed call-site insertion: TypeScript passed, but one new test caught that the validator was not invoked by `mapWooProduct`. Added the invocation and reran CI.
+- Final PR validation on commit `b3e201b31241ecc5bf5b0de58751a059f91d9f4d`: run `53020926717` passed TypeScript, all Vitest tests, and production build; PHP lint run `53020926689` passed.
+- This remains source-level validation. No live Store API, WordPress/WooCommerce runtime, role/nonce boundary, failure-injection, or iPhone browser test has been performed. PR #5 remains draft and unmerged.
