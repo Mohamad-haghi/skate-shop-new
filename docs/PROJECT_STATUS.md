@@ -93,3 +93,12 @@ All existing product information and images were declared sample content by the 
 - The adapter remains intentionally unwired into the live showcase. The sample catalog and public behavior remain unchanged until a dedicated backend exists and integration testing is possible.
 - No WordPress site, hosting, domain, credentials, or paid service was created or purchased.
 - The exact API contract and limitations are documented in [WOOCOMMERCE_CATALOG_ADAPTER.md](WOOCOMMERCE_CATALOG_ADAPTER.md).
+
+
+## Mobile product manager foundation (2026-12-31)
+
+- Expanded docs/ADMIN_MANAGEMENT_ARCHITECTURE.md with the day-to-day mobile catalog manager requirements, product lifecycle, role permissions, SEO fields, security boundaries, and acceptance tests.
+- Added docs/ADMIN_PANEL_UX_SPEC.md describing the Persian mobile-first dashboard, product list, add/edit flow, image handling, publication states, and definition of done.
+- The planned manager is not yet implemented or deployed: no dedicated Skate Shop WordPress/WooCommerce backend exists. The public read-only Store API adapter is not an admin interface.
+- Next implementation gate: dedicated backend selection/approval, then build the simplified manager experience and test add/edit/publish/unpublish/image updates from an iPhone browser.
+- No other project's WordPress installation may be reused; no hosting or paid service has been provisioned.
