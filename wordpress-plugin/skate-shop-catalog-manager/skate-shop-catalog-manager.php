@@ -203,12 +203,12 @@ final class Skate_Shop_Catalog_Manager {
         if ($edit_id || (isset($_GET['action']) && $_GET['action'] === 'new')) {
             self::render_editor($edit_id);
         } else {
-            self::render_dashboard($search, $status_filter, $category_filter);
+            self::render_dashboard($search, $status_filter, $category_filter, $current_page);
         }
         echo '</div>';
     }
 
-    private static function render_dashboard(string $search, string $status_filter, int $category_filter): void {
+    private static function render_dashboard(string $search, string $status_filter, int $category_filter, int $current_page): void {
         $counts = wp_count_posts('product');
         $published = isset($counts->publish) ? (int) $counts->publish : 0;
         $draft = isset($counts->draft) ? (int) $counts->draft : 0;
