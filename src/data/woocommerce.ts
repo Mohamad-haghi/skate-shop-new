@@ -57,8 +57,8 @@ const MAX_PAGES = 100;
 
 function plainText(value: string): string {
   return value
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -66,7 +66,7 @@ function plainText(value: string): string {
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
     .replace(/&#0*39;/gi, "'")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -114,8 +114,8 @@ export async function fetchWooProducts(
   siteUrl: string,
   fetcher: typeof fetch = fetch,
 ): Promise<ShowcaseProduct[]> {
-  const origin = siteUrl.trim().replace(/\\/+$/, "");
-  if (!/^https:\\/\\//i.test(origin)) {
+  const origin = siteUrl.trim().replace(/\/+$/, "");
+  if (!/^https:\/\//i.test(origin)) {
     throw new Error("WooCommerce catalog URL must use HTTPS.");
   }
 
@@ -123,14 +123,14 @@ export async function fetchWooProducts(
   let totalPages: number | undefined;
 
   for (let page = 1; page <= (totalPages ?? MAX_PAGES); page += 1) {
-    const endpoint = `${origin}/wp-json/wc/store/v1/products?page=${page}&per_page=${PAGE_SIZE}`;
+    const endpoint = \`\${origin}/wp-json/wc/store/v1/products?page=\${page}&per_page=\${PAGE_SIZE}\`;
     const response = await fetcher(endpoint, {
       method: "GET",
       headers: { Accept: "application/json" },
     });
 
     if (!response.ok) {
-      throw new Error(`WooCommerce catalog request failed (${response.status}).`);
+      throw new Error(\`WooCommerce catalog request failed (\${response.status}).\`);
     }
 
     const payload: unknown = await response.json();
@@ -142,10 +142,10 @@ export async function fetchWooProducts(
     products.push(...batch.map(mapWooProduct));
 
     const headerPages = response.headers?.get("X-WP-TotalPages");
-    if (headerPages && /^\\d+$/.test(headerPages)) {
+    if (headerPages && /^\d+$/.test(headerPages)) {
       totalPages = Number(headerPages);
       if (totalPages > MAX_PAGES) {
-        throw new Error(`WooCommerce catalog exceeds the safe limit of ${MAX_PAGES * PAGE_SIZE} products.`);
+        throw new Error(\`WooCommerce catalog exceeds the safe limit of \${MAX_PAGES * PAGE_SIZE} products.\`);
       }
     } else if (batch.length < PAGE_SIZE) {
       break;
