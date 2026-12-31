@@ -148,3 +148,11 @@ All existing product information and images were declared sample content by the 
 - PHP lint initially failed on the first Store API extension commit because the fully-qualified PHP class name was over-escaped. The namespace syntax was corrected in commit `dbabdf7c3724781f20e2dbe144a0ecebb0f47c03`; no successful lint run for that corrected commit has been confirmed yet.
 - SEO metadata is exposed as public API data only; it is not automatically written into HTML title/meta tags or integrated with an SEO plugin. Per-gallery-image alt text remains unimplemented.
 - No WordPress/WooCommerce runtime, API response, TypeScript/Vitest, or mobile tests have been run in this turn. PR #5 remains draft and unmerged.
+
+
+### Publish-after-save safeguard (2026-12-31)
+
+- Product create/update now writes the WordPress post as a draft first. WooCommerce CRUD, category assignment, media references, gallery, and product-specific metadata are saved before the requested final status is applied.
+- If any earlier step fails, the product remains non-public; if the final status transition fails, the code explicitly returns it to draft.
+- PHP 8.2 syntax lint passed for this latest plugin change, commit `26ac772291e6ba2b404d037e4eae44bfff74e9eb`, GitHub Actions run 52935072438.
+- This remains syntax-only validation; database failure injection, WordPress/WooCommerce integration, and permission behavior are not runtime-tested.
