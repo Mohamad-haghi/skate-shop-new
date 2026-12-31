@@ -217,7 +217,21 @@ final class Skate_Shop_Catalog_Manager {
                 'terms' => $category_filter,
             ]];
         }
+        $sku_search_filter = null;
+        if ($search !== '') {
+            global $wpdb;
+            $sku_like = '%' . $wpdb->esc_like($search) . '%';
+            $sku_search_filter = function($search_sql, $wp_query) use ($wpdb, $sku_like) {
+                if (!$wp_query->get('sscm_catalog_search')) return $search_sql;
+                $base_search = preg_replace('/^\\s*AND\\s*/', '', $search_sql);
+                if ($base_search === '') $base_search = '1=0';
+                return ' AND ((' . $base_search . ') OR EXISTS (SELECT 1 FROM ' . $wpdb->postmeta . ' sscm_sku_meta WHERE sscm_sku_meta.post_id = ' . $wpdb->posts . ".ID AND sscm_sku_meta.meta_key = '_sku' AND sscm_sku_meta.meta_value LIKE '" . esc_sql($wpdb->esc_like($search) ? $sku_like : $sku_like) . "'))";
+            };
+            $args['sscm_catalog_search'] = true;
+            add_filter('posts_search', $sku_search_filter, 10, 2);
+        }
         $query = new WP_Query($args);
+        if ($sku_search_filter) remove_filter('posts_search', $sku_search_filter, 10);
         echo '<div class="sscm-cards"><div class="sscm-card">محصولات منتشرشده<strong>' . esc_html((string) $published) . '</strong></div><div class="sscm-card">پیش‌نویس‌ها<strong>' . esc_html((string) $draft) . '</strong></div><div class="sscm-card">نمایش فهرست<strong>' . esc_html((string) $query->found_posts) . '</strong></div></div>';
         echo '<form class="sscm-toolbar" method="get"><input type="hidden" name="page" value="' . esc_attr(self::MENU_SLUG) . '"><input type="search" name="s" placeholder="جست‌وجوی نام یا SKU" value="' . esc_attr($search) . '">';
         echo '<select name="state"><option value="all">همه وضعیت‌ها</option>';
