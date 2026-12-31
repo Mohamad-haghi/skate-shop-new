@@ -473,21 +473,21 @@ final class Skate_Shop_Catalog_Manager {
                 $attributes[] = $attribute;
             }
             $wc_product->set_attributes($attributes);
+
+            // Use WooCommerce CRUD for SKU writes so its product lookup table
+            // stays synchronized (direct post-meta writes bypass that data store).
+            if (isset($_POST['sku'])) {
+                $sku = sanitize_text_field(wp_unslash($_POST['sku']));
+                $wc_product->set_sku($sku);
+            }
             $wc_product->save();
+        } else {
+            wp_die('ذخیره‌سازی اطلاعات محصول در ووکامرس انجام نشد.', 500);
         }
         update_post_meta($saved_id, self::META_IMAGE_ALT, $image_alt);
         update_post_meta($saved_id, self::META_SEO_TITLE, isset($_POST['seo_title']) ? sanitize_text_field(wp_unslash($_POST['seo_title'])) : '');
         update_post_meta($saved_id, self::META_SEO_DESCRIPTION, isset($_POST['seo_description']) ? sanitize_textarea_field(wp_unslash($_POST['seo_description'])) : '');
 
-        if (isset($_POST['sku'])) {
-            $sku = sanitize_text_field(wp_unslash($_POST['sku']));
-            if ($sku !== '') {
-                $existing = wc_get_product_id_by_sku($sku);
-                if (!$existing || (int)$existing === (int)$saved_id) update_post_meta($saved_id, '_sku', $sku);
-            } else {
-                delete_post_meta($saved_id, '_sku');
-            }
-        }
         wp_safe_redirect(self::page_url(['product_id'=>$saved_id,'sscm_saved'=>1]));
         exit;
     }
