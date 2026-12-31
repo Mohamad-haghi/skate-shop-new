@@ -30,6 +30,57 @@ final class Skate_Shop_Catalog_Manager {
         add_filter('login_redirect', [self::class, 'manager_login_redirect'], 10, 3);
         add_action('admin_init', [self::class, 'restrict_manager_admin']);
         add_filter('admin_bar_menu', [self::class, 'remove_admin_bar_items'], 999);
+            add_action('woocommerce_blocks_loaded', [self::class, 'register_store_api_extension']);
+    }
+
+    /**
+     * Expose only product-specific public presentation metadata through the
+     * public WooCommerce Store API. Never expose manager-only or draft data.
+     */
+    public static function register_store_api_extension(): void {
+        if (!function_exists('woocommerce_store_api_register_endpoint_data')) {
+            return;
+        }
+
+        woocommerce_store_api_register_endpoint_data([
+            'endpoint' => \\Automattic\\WooCommerce\\StoreApi\\Schemas\\V1\\ProductSchema::IDENTIFIER,
+            'namespace' => 'skate-shop-catalog-manager',
+            'data_callback' => [self::class, 'store_api_product_data'],
+            'schema_callback' => [self::class, 'store_api_product_schema'],
+            'schema_type' => ARRAY_A,
+        ]);
+    }
+
+    public static function store_api_product_data($product): array {
+        if (!$product instanceof WC_Product || get_post_status($product->get_id()) !== 'publish') {
+            return [];
+        }
+
+        return [
+            'seo_title' => sanitize_text_field((string) get_post_meta($product->get_id(), self::META_SEO_TITLE, true)),
+            'seo_description' => sanitize_textarea_field((string) get_post_meta($product->get_id(), self::META_SEO_DESCRIPTION, true)),
+            'image_alt' => sanitize_text_field((string) get_post_meta($product->get_id(), self::META_IMAGE_ALT, true)),
+        ];
+    }
+
+    public static function store_api_product_schema(): array {
+        return [
+            'seo_title' => [
+                'description' => 'Public product SEO title.',
+                'type' => 'string',
+                'readonly' => true,
+            ],
+            'seo_description' => [
+                'description' => 'Public product SEO description.',
+                'type' => 'string',
+                'readonly' => true,
+            ],
+            'image_alt' => [
+                'description' => 'Product-specific alternative text for the primary image.',
+                'type' => 'string',
+                'readonly' => true,
+            ],
+        ];
     }
 
     public static function activate(): void {
@@ -486,9 +537,23 @@ final class Skate_Shop_Catalog_Manager {
                 $sku = sanitize_text_field(wp_unslash($_POST['sku']));
                 $wc_product->set_sku($sku);
             }
-            $wc_product->save();
+            try {
+                $wc_product->save();
+            } catch (Throwable $error) {
+                // A failed WooCommerce data-store write must never leave a
+                // partially updated product publicly published.
+                wp_update_post([
+                    'ID' => $saved_id,
+                    'post_status' => 'draft',
+                ]);
+                wp_die('ذخیره اطلاعات محصول در ووکامرس ناموفق بود. محصول برای جلوگیری از انتشار ناقص به پیش‌نویس برگشت.', 500);
+            }
         } else {
-            wp_die('ذخیره‌سازی اطلاعات محصول در ووکامرس انجام نشد.', 500);
+            wp_update_post([
+                'ID' => $saved_id,
+                'post_status' => 'draft',
+            ]);
+            wp_die('ذخیره‌سازی اطلاعات محصول در ووکامرس انجام نشد. محصول به پیش‌نویس برگشت.', 500);
         }
         update_post_meta($saved_id, self::META_IMAGE_ALT, $image_alt);
         update_post_meta($saved_id, self::META_SEO_TITLE, isset($_POST['seo_title']) ? sanitize_text_field(wp_unslash($_POST['seo_title'])) : '');
