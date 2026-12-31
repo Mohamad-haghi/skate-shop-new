@@ -1,0 +1,47 @@
+name: Catalog adapter checks
+
+on:
+  pull_request:
+    paths:
+      - "src/data/woocommerce.ts"
+      - "src/data/woocommerce.test.ts"
+      - "src/**/*.ts"
+      - "src/**/*.tsx"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/catalog-adapter-checks.yml"
+  push:
+    branches:
+      - admin-panel-plugin
+    paths:
+      - "src/data/woocommerce.ts"
+      - "src/data/woocommerce.test.ts"
+      - "src/**/*.ts"
+      - "src/**/*.tsx"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/catalog-adapter-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+      - name: Run unit tests
+        run: npm test -- --run
+      - name: Build showcase
+        run: npm run build
