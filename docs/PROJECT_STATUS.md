@@ -169,3 +169,12 @@ All existing product information and images were declared sample content by the 
 - Corrected the Store API schema callback to return custom fields under the required `properties` key, matching WooCommerce's ExtendSchema contract. Official reference: [Available extensible endpoints](https://developer.woocommerce.com/docs/apis/store-api/extending-store-api/available-endpoints-to-extend/) and [Exposing your data](https://developer.woocommerce.com/docs/apis/store-api/extending-store-api/extend-store-api-add-data/).
 - PHP 8.2 lint passed for the preceding code state in run 52935763175. The later schema wrapper and final UI polish commits still need their own lint confirmation. No WordPress/WooCommerce runtime, API contract, Vitest, or mobile tests have been run.
 - Remaining security validation: runtime capability tests for role boundaries, upload/media permissions, WordPress nonce/CSRF behavior, and failure injection against database/CRUD errors. The source-only plugin is not production-ready.
+
+
+### Final static review additions (2026-12-31)
+
+- The gallery image selector now rejects non-attachment IDs, non-image attachments, and trashed media. The public Store API callback also skips gallery IDs that are no longer valid images.
+- The gallery editor renders a separate alt-text field for each image, preserves values when reordering, and submits the values keyed by attachment ID. Values are sanitized and limited to the currently selected gallery images before storage.
+- The Store API schema callback was corrected to wrap the custom fields in `properties`, as required by WooCommerce ExtendSchema. The product endpoint callback receives the product object, and its extension is available under the plugin namespace's `extensions` key.
+- The latest PHP source includes the above schema, gallery, attachment, and save-path changes. The most recent confirmed PHP lint run is still run 52935763175 on the preceding code state; a separate lint result for the newest PHP commits has not been confirmed.
+- No TypeScript/Vitest, WordPress/WooCommerce runtime, API response, permission-boundary, or iPhone interaction tests have been run. The plugin remains a draft source artifact and must not be installed on a live store before isolated runtime testing.
