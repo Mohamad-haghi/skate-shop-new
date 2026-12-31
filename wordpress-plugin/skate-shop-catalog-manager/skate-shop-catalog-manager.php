@@ -494,7 +494,9 @@ final class Skate_Shop_Catalog_Manager {
             'post_name' => isset($_POST['post_name']) ? sanitize_title(wp_unslash($_POST['post_name'])) : '',
             'post_excerpt' => isset($_POST['post_excerpt']) ? wp_kses_post(wp_unslash($_POST['post_excerpt'])) : '',
             'post_content' => isset($_POST['post_content']) ? wp_kses_post(wp_unslash($_POST['post_content'])) : '',
-            'post_status' => $status,
+            // Keep the post non-public until every WooCommerce and
+            // product-specific metadata write has completed successfully.
+            'post_status' => 'draft',
         ];
         if ($id) $post_data['ID'] = $id;
         $saved_id = wp_insert_post($post_data, true);
@@ -558,6 +560,16 @@ final class Skate_Shop_Catalog_Manager {
         update_post_meta($saved_id, self::META_IMAGE_ALT, $image_alt);
         update_post_meta($saved_id, self::META_SEO_TITLE, isset($_POST['seo_title']) ? sanitize_text_field(wp_unslash($_POST['seo_title'])) : '');
         update_post_meta($saved_id, self::META_SEO_DESCRIPTION, isset($_POST['seo_description']) ? sanitize_textarea_field(wp_unslash($_POST['seo_description'])) : '');
+
+        // Publish/archive only after the complete save path has succeeded.
+        $final_status = wp_update_post([
+            'ID' => $saved_id,
+            'post_status' => $status,
+        ], true);
+        if (is_wp_error($final_status)) {
+            wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+            wp_die('تغییر وضعیت محصول انجام نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
+        }
 
         wp_safe_redirect(self::page_url(['product_id'=>$saved_id,'sscm_saved'=>1]));
         exit;
