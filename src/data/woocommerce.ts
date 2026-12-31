@@ -14,6 +14,7 @@ export type ShowcaseProduct = {
   imageAlt: string;
   seoTitle: string;
   seoDescription: string;
+  galleryImageAlts: Array<{ id: number; alt: string }>;
 };
 
 type StoreApiImage = {
@@ -41,6 +42,7 @@ export type StoreApiProduct = {
       image_alt?: string;
       seo_title?: string;
       seo_description?: string;
+      gallery_image_alts?: Array<{ id: number; alt: string }>;
     };
   };
 };
@@ -123,6 +125,9 @@ export function mapWooProduct(product: StoreApiProduct): ShowcaseProduct {
     seoDescription: plainText(
       product.extensions?.["skate-shop-catalog-manager"]?.seo_description || description,
     ),
+    galleryImageAlts: (product.extensions?.["skate-shop-catalog-manager"]?.gallery_image_alts || [])
+      .filter((item) => Number.isInteger(item.id) && item.id > 0)
+      .map((item) => ({ id: item.id, alt: plainText(item.alt || "") })),
   };
 }
 
