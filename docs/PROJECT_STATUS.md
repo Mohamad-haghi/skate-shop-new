@@ -178,3 +178,12 @@ All existing product information and images were declared sample content by the 
 - The Store API schema callback was corrected to wrap the custom fields in `properties`, as required by WooCommerce ExtendSchema. The product endpoint callback receives the product object, and its extension is available under the plugin namespace's `extensions` key.
 - The latest PHP source includes the above schema, gallery, attachment, and save-path changes. The most recent confirmed PHP lint run is still run 52935763175 on the preceding code state; a separate lint result for the newest PHP commits has not been confirmed.
 - No TypeScript/Vitest, WordPress/WooCommerce runtime, API response, permission-boundary, or iPhone interaction tests have been run. The plugin remains a draft source artifact and must not be installed on a live store before isolated runtime testing.
+
+
+### Input validation and WooCommerce attribute verification (2026-12-31)
+
+- Added scalar-shape validation for product POST fields and explicit validation of category arrays and per-gallery alt-text values. Malformed nested values are rejected before reaching sanitizers or WooCommerce CRUD.
+- Added a fail-closed draft fallback helper that verifies the product actually returned to draft; if the fallback cannot be confirmed, the handler raises a critical error instead of implying safety.
+- Added post-save read-back verification for custom WooCommerce product attributes, alongside the existing SKU verification.
+- Corrected the plugin README to reflect the implemented per-gallery-image alt-text editor and the remaining iPhone touch/runtime verification requirement.
+- These are source-level changes on `admin-panel-plugin` only. No PHP lint run for this latest commit, WordPress/WooCommerce runtime test, capability-boundary test, or mobile test has yet been confirmed.
