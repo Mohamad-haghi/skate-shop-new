@@ -25,6 +25,7 @@ describe("mapWooProduct", () => {
     expect(result.id).toBe("7");
     expect(result.image).toBe("/skate-shop-new/IMG_1085.jpeg");
     expect(result.description).toBe("");
+    expect(result.category).toBe("uncategorized");
   });
 
   it("does not preserve HTML markup in descriptions", () => {
@@ -37,6 +38,19 @@ describe("mapWooProduct", () => {
     expect(result.description).toBe("متن امن");
     expect(result.description).not.toContain("<script>");
   });
+
+  it("rejects insecure or malformed external product image URLs", () => {
+    expect(mapWooProduct({
+      id: 9,
+      name: "محصول",
+      images: [{ src: "http://images.example/product.jpg" }],
+    }).image).toBe("/skate-shop-new/IMG_1085.jpeg");
+    expect(mapWooProduct({
+      id: 10,
+      name: "محصول",
+      images: [{ src: "javascript:alert(1)" }],
+    }).image).toBe("/skate-shop-new/IMG_1085.jpeg");
+  });
 });
 
 describe("fetchWooProducts", () => {
@@ -47,23 +61,50 @@ describe("fetchWooProducts", () => {
   it("requests only the public Store API and maps its response", async () => {
     const fetcher = vi.fn().mockResolvedValue({
       ok: true,
+      headers: new Headers({ "X-WP-TotalPages": "1" }),
       json: async () => [{ id: 3, name: "چرخ", categories: [{ slug: "wheels" }] }],
     });
 
     const products = await fetchWooProducts("https://shop.example/", fetcher);
 
     expect(fetcher).toHaveBeenCalledWith(
-      "https://shop.example/wp-json/wc/store/v1/products?per_page=100",
+      "https://shop.example/wp-json/wc/store/v1/products?page=1&per_page=100",
       { method: "GET", headers: { Accept: "application/json" } },
     );
     expect(products[0]).toMatchObject({ id: "3", name: "چرخ", category: "wheels" });
+  });
+
+  it("loads every page when the catalogue contains more than 100 products", async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        headers: new Headers({ "X-WP-TotalPages": "2" }),
+        json: async () => Array.from({ length: 100 }, (_, index) => ({ id: index + 1, name: `محصول ${index + 1}` })),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        headers: new Headers({ "X-WP-TotalPages": "2" }),
+        json: async () => [{ id: 101, name: "محصول ۱۰۱" }],
+      });
+
+    const products = await fetchWooProducts("https://shop.example", fetcher);
+    expect(products).toHaveLength(101);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      "https://shop.example/wp-json/wc/store/v1/products?page=2&per_page=100",
+      { method: "GET", headers: { Accept: "application/json" } },
+    );
   });
 
   it("reports HTTP and malformed-response errors", async () => {
     const failed = vi.fn().mockResolvedValue({ ok: false, status: 503 });
     await expect(fetchWooProducts("https://shop.example", failed)).rejects.toThrow("(503)");
 
-    const malformed = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ products: [] }) });
+    const malformed = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: new Headers({ "X-WP-TotalPages": "1" }),
+      json: async () => ({ products: [] }),
+    });
     await expect(fetchWooProducts("https://shop.example", malformed)).rejects.toThrow("unexpected");
   });
 });
