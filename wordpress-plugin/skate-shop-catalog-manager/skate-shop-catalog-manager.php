@@ -146,7 +146,7 @@ final class Skate_Shop_Catalog_Manager {
     }
 
     private static function admin_js(): string {
-        return "
+        return <<<'JS'
         jQuery(function($){
             let gallery=$('#sscm-gallery').data('items') || [];
             function renderGallery(){
@@ -177,7 +177,7 @@ final class Skate_Shop_Catalog_Manager {
             $('#sscm-name').on('input',function(){if(!$('#sscm-seo-title').data('touched'))$('#sscm-seo-title').val($(this).val());});
             $('#sscm-seo-title').on('input',function(){$(this).data('touched',true);});
         });
-        ";
+        JS;
     }
 
     public static function render_page(): void {
