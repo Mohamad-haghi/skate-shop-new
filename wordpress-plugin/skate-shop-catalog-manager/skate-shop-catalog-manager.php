@@ -24,6 +24,7 @@ final class Skate_Shop_Catalog_Manager {
     private const ARCHIVED_STATUS = 'sscm_archived';
 
     public static function boot(): void {
+        add_action('init', [self::class, 'ensure_catalog_manager_role'], 1);
         add_action('init', [self::class, 'register_archived_status']);
         add_action('admin_menu', [self::class, 'register_menu']);
         add_action('admin_init', [self::class, 'handle_save']);
@@ -116,21 +117,46 @@ final class Skate_Shop_Catalog_Manager {
         ];
     }
 
-    public static function activate(): void {
+    /**
+     * Keep the dedicated role synchronized on activation and subsequent
+     * requests. Existing roles are updated too, so plugin upgrades cannot
+     * leave stale or accidentally added capabilities behind.
+     */
+    public static function ensure_catalog_manager_role(): void {
+        $allowed_caps = [
+            'read' => true,
+            'upload_files' => true,
+            'edit_products' => true,
+            'edit_others_products' => true,
+            'edit_published_products' => true,
+            'publish_products' => true,
+            'read_private_products' => true,
+            'manage_product_terms' => true,
+            'edit_product_terms' => true,
+            'assign_product_terms' => true,
+        ];
+
         if (!get_role('catalog_manager')) {
-            add_role('catalog_manager', 'مدیر کاتالوگ', [
-                'read' => true,
-                'upload_files' => true,
-                'edit_products' => true,
-                'edit_others_products' => true,
-                'edit_published_products' => true,
-                'publish_products' => true,
-                'read_private_products' => true,
-                'manage_product_terms' => true,
-                'edit_product_terms' => true,
-                'assign_product_terms' => true,
-            ]);
+            add_role('catalog_manager', 'مدیر کاتالوگ', $allowed_caps);
         }
+
+        $role = get_role('catalog_manager');
+        if (!$role) {
+            return;
+        }
+
+        foreach (array_keys($role->capabilities) as $capability) {
+            if (!array_key_exists($capability, $allowed_caps)) {
+                $role->remove_cap($capability);
+            }
+        }
+        foreach ($allowed_caps as $capability => $grant) {
+            $role->add_cap($capability, $grant);
+        }
+    }
+
+    public static function activate(): void {
+        self::ensure_catalog_manager_role();
         self::register_archived_status();
         flush_rewrite_rules();
     }
