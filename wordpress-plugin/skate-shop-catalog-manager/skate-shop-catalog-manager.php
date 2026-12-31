@@ -75,6 +75,18 @@ final class Skate_Shop_Catalog_Manager {
         return current_user_can('edit_products') && current_user_can('upload_files');
     }
 
+    /**
+     * Catalog managers may select existing image attachments from the shared
+     * media library, but this does not grant permission to edit attachment data.
+     */
+    private static function can_use_catalog_image(int $attachment_id): bool {
+        if (!$attachment_id || !wp_attachment_is_image($attachment_id)) {
+            return false;
+        }
+        return current_user_can('edit_post', $attachment_id)
+            || (self::is_catalog_manager() && current_user_can('upload_files'));
+    }
+
     public static function register_menu(): void {
         if (!self::can_manage()) {
             return;
@@ -405,14 +417,14 @@ final class Skate_Shop_Catalog_Manager {
         if ($status === 'publish' && (!$featured_id || !$image_alt)) {
             wp_die('برای انتشار، تصویر اصلی و متن جایگزین آن الزامی است.', 400);
         }
-        if ($featured_id && (!wp_attachment_is_image($featured_id) || !current_user_can('edit_post', $featured_id))) {
+        if ($featured_id && !self::can_use_catalog_image($featured_id)) {
             wp_die('اجازه استفاده از تصویر اصلی انتخاب‌شده را ندارید یا فایل تصویر معتبر نیست.', 403);
         }
 
         $gallery_raw = isset($_POST['gallery_ids']) ? sanitize_text_field(wp_unslash($_POST['gallery_ids'])) : '';
         $gallery_ids = $gallery_raw === '' ? [] : array_values(array_unique(array_filter(array_map('absint', explode(',', $gallery_raw)))));
         foreach ($gallery_ids as $attachment_id) {
-            if (!wp_attachment_is_image($attachment_id) || !current_user_can('edit_post', $attachment_id)) {
+            if (!self::can_use_catalog_image($attachment_id)) {
                 wp_die('یکی از تصاویر گالری معتبر نیست یا اجازه استفاده از آن را ندارید.', 403);
             }
         }
