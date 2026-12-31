@@ -61,6 +61,9 @@ final class Skate_Shop_Catalog_Manager {
         $saved_gallery_alts = get_post_meta($product->get_id(), self::META_GALLERY_ALTS, true);
         $gallery_image_alts = [];
         foreach ($gallery_ids as $attachment_id) {
+            if (!wp_attachment_is_image($attachment_id)) {
+                continue;
+            }
             $gallery_image_alts[] = [
                 'id' => (int) $attachment_id,
                 'alt' => is_array($saved_gallery_alts) && isset($saved_gallery_alts[$attachment_id])
@@ -160,7 +163,13 @@ final class Skate_Shop_Catalog_Manager {
      * media library, but this does not grant permission to edit attachment data.
      */
     private static function can_use_catalog_image(int $attachment_id): bool {
-        if (!$attachment_id || !wp_attachment_is_image($attachment_id)) {
+        $attachment = $attachment_id ? get_post($attachment_id) : null;
+        if (
+            !$attachment ||
+            $attachment->post_type !== 'attachment' ||
+            $attachment->post_status === 'trash' ||
+            !wp_attachment_is_image($attachment_id)
+        ) {
             return false;
         }
         return current_user_can('edit_post', $attachment_id)
