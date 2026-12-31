@@ -38,7 +38,7 @@ Do not install this plugin on another project's WordPress site. Do not put admin
 
 - This is an initial implementation, not a production-certified plugin.
 - The category selector assigns existing categories; category creation is available in the manager page. Rename/delete category operations remain with a site administrator.
-- Gallery images can be selected, reordered in selection order, and removed from the product gallery. Separate alt-text editing for every gallery item is not yet included.
+- Gallery images can be selected and removed from the product gallery; dedicated drag-and-drop reordering is not yet included. Separate alt-text editing for every gallery item is not yet included.
 - Product attribute/specification editing and a product preview are not yet implemented.
 - SEO values are saved as product metadata; integration with a particular SEO plugin's metadata contract is not implemented.
 - Changing an already-published slug displays a warning but does not create a redirect automatically.
