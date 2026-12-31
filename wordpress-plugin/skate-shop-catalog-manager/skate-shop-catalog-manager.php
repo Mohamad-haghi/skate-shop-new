@@ -43,7 +43,7 @@ final class Skate_Shop_Catalog_Manager {
         }
 
         woocommerce_store_api_register_endpoint_data([
-            'endpoint' => \\Automattic\\WooCommerce\\StoreApi\\Schemas\\V1\\ProductSchema::IDENTIFIER,
+            'endpoint' => \Automattic\WooCommerce\StoreApi\Schemas\V1\ProductSchema::IDENTIFIER,
             'namespace' => 'skate-shop-catalog-manager',
             'data_callback' => [self::class, 'store_api_product_data'],
             'schema_callback' => [self::class, 'store_api_product_schema'],
