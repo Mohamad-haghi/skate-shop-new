@@ -216,7 +216,7 @@ final class Skate_Shop_Catalog_Manager {
         $draft = isset($counts->draft) ? (int) $counts->draft : 0;
         $args = [
             'post_type' => 'product',
-            'post_status' => ['publish', 'draft', 'pending', 'private', self::ARCHIVED_STATUS'],
+            'post_status' => ['publish', 'draft', 'pending', 'private', self::ARCHIVED_STATUS],
             'posts_per_page' => 30,
             'paged' => $current_page,
             'orderby' => 'modified',
