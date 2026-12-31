@@ -277,3 +277,80 @@ These are qualitative observations of publicly visible pages, not a verified ran
 - This first pass uses public competitor page structures and indexed page content; it does not establish their traffic, rankings, conversion rates, backlink profiles, or sales.
 - Before final URL/content mapping, obtain the real product inventory and confirm which categories are genuinely offered.
 - Keep noindex enabled and do not publish a sitemap or remove the noindex directive until the existing launch gates are satisfied and the owner approves.
+
+
+## 12. SEO-ready technical foundation (implementation blueprint)
+
+The site should be built so that SEO capabilities exist in the architecture before the public launch. This does not mean enabling indexing while sample data is present.
+
+### Route model
+
+Use stable, readable Persian-first content routes (ASCII slugs are acceptable if consistently applied). Proposed route contract:
+
+| Page type | Example route pattern | Rule |
+|---|---|---|
+| Home | `/` | One canonical homepage |
+| Main skateboard category | `/skateboards/` | Main commercial category |
+| Child category | `/category/{slug}/` | Only for real, non-empty categories |
+| Product | `/product/{product-slug}/` | Stable URL based on product slug; changing a title must not silently break the old URL |
+| Guide | `/guides/{article-slug}/` | Editorial content with a unique purpose |
+| About/contact/policies | `/about/`, `/contact/`, etc. | Only verified and adopted business information |
+
+Final route patterns may be adjusted to the selected production platform, but they must remain stable, unique, crawlable, and independent of modal/filter state. Do not publish empty, duplicate, filtered, or sample routes.
+
+### Shared content and SEO data model
+
+Every future indexable page should expose a validated SEO object:
+- `title`: required, unique, accurate page title.
+- `metaDescription`: required, unique summary; no keyword stuffing.
+- `canonicalPath`: required and normalized; absolute canonical URL is generated from the approved production origin at build/runtime.
+- `robots`: explicit page-level policy; staging/sample pages default to noindex.
+- `h1`: one primary visible heading.
+- `socialTitle`, `socialDescription`, `socialImage`: optional sharing fields with safe defaults.
+- `breadcrumbs`: derived from the real visible hierarchy.
+- `structuredData`: generated only from verified visible fields and appropriate page type.
+
+Product records should support optional editor-managed SEO title, meta description, and slug override. If an SEO override is blank, derive a sensible fallback from the product/category name; do not generate keyword-stuffed text. The public page must not expose hidden admin-only notes or internal fields.
+
+### Rendering and metadata delivery
+
+- Keep React as the presentation layer, but choose a production rendering strategy that delivers meaningful HTML and page-specific metadata on the first response for important category/product/guide routes.
+- Evaluate static generation/pre-rendering first for the catalogue and guides; use server rendering only if catalogue freshness or operational requirements justify it.
+- Each route must resolve to its own page content, title, description, canonical, Open Graph/Twitter metadata, and appropriate structured data before or during the initial HTML response in a crawler-readable way.
+- Client-side navigation must preserve normal anchor semantics, browser history, direct-link loading, and refresh behavior.
+- Unknown product/category/article slugs must return a genuine not-found result, not the homepage with a success status.
+- Pagination and filter parameters must have a deliberate canonical/index policy; do not allow arbitrary filter combinations to create index bloat.
+
+### Robots and sitemap lifecycle
+
+- Keep the current showcase-wide noindex policy during development.
+- Prepare a deterministic sitemap generator as part of the production build, but keep it disabled until the owner-approved launch gate.
+- Sitemap input must be only published, canonical, non-empty, index-eligible routes. Exclude drafts, private products, admin routes, search/filter states, redirects, 404s, and sample records.
+- A staging environment must remain noindex and must not be listed in the production sitemap.
+- robots.txt must not be used as a substitute for noindex on pages that need removal from search; avoid blocking crawlers from seeing the noindex directive before deindexing is complete.
+- At launch, verify robots, sitemap, canonical host, redirects, and Search Console URL inspection together.
+
+### Product-admin to SEO workflow
+
+- Product editor should provide optional SEO title, meta description, and URL slug fields, with character guidance and live preview.
+- Slug changes should require an explicit confirmation and create/maintain a redirect from the previous public slug when a page has already been published.
+- Draft/unpublished products must never enter public sitemap or public category listings.
+- The product editor should show a simple SEO readiness checklist (title, description, image alt text, readable slug, useful product details) without promising a ranking score.
+- Do not force the manager to understand technical SEO; provide Persian labels and plain-language validation.
+
+### Automated acceptance tests
+
+Before production launch, automate checks for:
+- Unique non-empty title, description, canonical, and H1 for every eligible route.
+- Exactly one canonical URL per route and no canonical to staging/sample URLs.
+- Correct noindex/index policy by environment and content status.
+- Sitemap contains only HTTP 200, canonical, published, eligible URLs.
+- No draft/private/admin/search/filter URLs appear in sitemap.
+- Product/category links are ordinary crawlable anchors.
+- Direct loading and refresh work for every route.
+- Invalid slugs produce a real 404.
+- Structured data matches visible page content and contains no invented price, rating, stock, review, shipping, or business details.
+
+### Current implementation boundary
+
+This section defines the target foundation. It does not claim these route, metadata, sitemap, or rendering capabilities have already been implemented. The current public showcase remains unchanged and noindex. Implementation should be completed and tested on isolated branches before any production deployment.
