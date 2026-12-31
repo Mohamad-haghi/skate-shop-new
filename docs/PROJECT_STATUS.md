@@ -229,3 +229,11 @@ All existing product information and images were declared sample content by the 
 - After requesting the final publish/archive/draft state, the save handler now reads the product status back and compares it with the requested state. A mismatch triggers the verified draft fallback and an error instead of showing a successful save.
 - Code commit: `37a071b88ade4ddfb7e07b73a6340de395333282`.
 - PHP lint for this commit is pending. WordPress/WooCommerce runtime behavior, database failure injection, and mobile testing remain unverified.
+
+
+### Catalog adapter automated checks (2026-12-31)
+
+- Added `.github/workflows/catalog-adapter-checks.yml` on `admin-panel-plugin`.
+- For adapter and frontend TypeScript changes, the workflow installs the committed npm lockfile, runs `tsc --noEmit`, executes Vitest, and builds the showcase using Node.js 22.
+- Workflow commit: `bea82bbdca11f489ad4912c3fa78aa046a64ebc6`.
+- The workflow has been added but its first run has not yet been verified. No test or build success is claimed until GitHub Actions reports completion.
