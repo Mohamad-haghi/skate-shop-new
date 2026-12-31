@@ -196,4 +196,4 @@ All existing product information and images were declared sample content by the 
 - Product creation now rejects a non-positive insert result, not only a `WP_Error`.
 - All detected partial-save fallback paths use the shared `force_draft()` helper and verify the resulting status.
 - The manager role remains limited to catalog/media/category capabilities; it is not granted `manage_options`, user management, plugin/theme management, WooCommerce settings, order, customer, or payment capabilities.
-- GitHub Actions PHP lint for commit `0ab49ce` was observed queued at run `52941648966`; final completion status is pending. No runtime WordPress/WooCommerce or AJAX integration test has been performed.
+- GitHub Actions run `52941648966` for commit `0ab49ce` completed successfully: PHP 8.2 setup and the `php -l` step for all plugin PHP files passed. No runtime WordPress/WooCommerce or AJAX integration test has been performed.
