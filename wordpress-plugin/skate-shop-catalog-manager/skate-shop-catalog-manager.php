@@ -145,6 +145,7 @@ final class Skate_Shop_Catalog_Manager {
         ';
     }
 
+    // A nowdoc prevents PHP from interpolating JavaScript jQuery dollar expressions.
     private static function admin_js(): string {
         return <<<'JS'
         jQuery(function($){
