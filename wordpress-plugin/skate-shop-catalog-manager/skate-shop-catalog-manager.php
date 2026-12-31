@@ -78,6 +78,7 @@ final class Skate_Shop_Catalog_Manager {
     }
 
     public static function store_api_product_schema(): array {
+        // WooCommerce ExtendSchema expects custom fields under a properties key.
         return [
             'properties' => [
                 'seo_title' => [
