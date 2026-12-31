@@ -168,6 +168,7 @@ function assertStoreApiProduct(value: unknown): asserts value is StoreApiProduct
 
 /** Convert a public WooCommerce Store API product into the existing card model. */
 export function mapWooProduct(product: StoreApiProduct): ShowcaseProduct {
+  assertStoreApiProduct(product);
   const description = plainText(product.short_description || product.description || "");
 
   return {
