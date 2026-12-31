@@ -1,0 +1,29 @@
+name: PHP plugin syntax
+
+on:
+  pull_request:
+    paths:
+      - "wordpress-plugin/**"
+      - ".github/workflows/php-plugin-lint.yml"
+  push:
+    branches:
+      - admin-panel-plugin
+    paths:
+      - "wordpress-plugin/**"
+      - ".github/workflows/php-plugin-lint.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+      - name: Lint plugin PHP files
+        run: find wordpress-plugin -type f -name "*.php" -print0 | xargs -0 -n1 php -l
