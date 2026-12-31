@@ -137,3 +137,14 @@ All existing product information and images were declared sample content by the 
 - Product category assignment now explicitly checks the `assign_product_terms` capability and handles a `WP_Error` returned by `wp_set_object_terms()`.
 - GitHub Actions PHP 8.2 syntax lint passed for commit `49a54ab18eae41bdd5c0eeebbd894bde6bd686bb` (run 52919207313).
 - These changes are still static/source-level only. WooCommerce CRUD behavior, category permissions, rollback after partial failures, and mobile flows have not been runtime-tested.
+
+
+### Public catalog metadata contract and save-failure guard (2026-12-31)
+
+- Added a WooCommerce Store API product extension under the public namespace `skate-shop-catalog-manager`. It returns only product-specific SEO title, SEO description, and primary-image alt text for published products; it does not expose manager data or credentials.
+- Updated the read-only React adapter's data types and mapping to consume those extension fields, with safe fallbacks to the public product name, description, and image alt text.
+- Added adapter unit coverage for the extension mapping. The adapter is still not wired into the live showcase, so these fields are not yet rendered as page metadata or accessibility attributes.
+- Hardened the product save path: if WooCommerce CRUD saving throws or the product object cannot be loaded, the product is forced back to draft to reduce the risk of leaving a partially saved product public.
+- PHP lint initially failed on the first Store API extension commit because the fully-qualified PHP class name was over-escaped. The namespace syntax was corrected in commit `dbabdf7c3724781f20e2dbe144a0ecebb0f47c03`; no successful lint run for that corrected commit has been confirmed yet.
+- SEO metadata is exposed as public API data only; it is not automatically written into HTML title/meta tags or integrated with an SEO plugin. Per-gallery-image alt text remains unimplemented.
+- No WordPress/WooCommerce runtime, API response, TypeScript/Vitest, or mobile tests have been run in this turn. PR #5 remains draft and unmerged.
