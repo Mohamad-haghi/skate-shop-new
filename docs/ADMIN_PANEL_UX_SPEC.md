@@ -76,7 +76,8 @@ Do not require managers to enter schema markup, canonical URLs, robots directive
 - Support camera/photo-library upload from mobile.
 - Show upload progress and clear failure messages.
 - Allow setting/replacing the primary image, ordering gallery images, and removing images.
-- Require useful alt text for meaningful product imagery before publication.
+- Provide a separate product-specific alt-text field for every gallery image; preserve each value when images are reordered.
+- Require useful alt text for the primary image and every gallery image before publication. Drafts may be saved while alt text is incomplete.
 - Never silently replace a missing image with an unrelated product photo.
 
 ## Permissions
