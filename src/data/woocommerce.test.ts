@@ -51,6 +51,32 @@ describe("mapWooProduct", () => {
     ]);
   });
 
+  it("rejects malformed nested Store API product data with controlled errors", () => {
+    expect(() => mapWooProduct({
+      id: 11,
+      name: "محصول",
+      images: [null],
+    } as never)).toThrow("malformed product images");
+
+    expect(() => mapWooProduct({
+      id: 12,
+      name: "محصول",
+      categories: [{ slug: 42 }],
+    } as never)).toThrow("malformed product categories");
+
+    expect(() => mapWooProduct({
+      id: 13,
+      name: "محصول",
+      extensions: {
+        "skate-shop-catalog-manager": {
+          gallery_image_alts: [null],
+        },
+      },
+    } as never)).toThrow("malformed gallery image alt metadata");
+
+    expect(() => mapWooProduct(null as never)).toThrow("malformed product");
+  });
+
   it("uses safe fallbacks when optional media and descriptions are missing", () => {
     const result = mapWooProduct({ id: 7, name: "محصول" });
     expect(result.id).toBe("7");
