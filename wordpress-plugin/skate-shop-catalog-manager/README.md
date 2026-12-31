@@ -12,6 +12,7 @@ A small Persian, mobile-first WordPress admin plugin for managing a WooCommerce 
 - Show a preview link for published products.
 - A dedicated `catalog_manager` role with limited product/media/category capabilities.
 - Nonce verification, server-side capability checks, input sanitization, output escaping, image-only attachment validation, and controlled use of the shared media library.
+- Authenticated REST API write requests are denied for catalog managers so product, category, or media changes must pass through the purpose-built interface and its validation.
 
 ## Explicitly out of scope
 
