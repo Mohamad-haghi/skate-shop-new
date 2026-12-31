@@ -17,7 +17,64 @@ describe("mapWooProduct", () => {
       category: "decks",
       description: "دک گرافیکی & حرفه‌ای",
       image: "https://cdn.example/deck.jpg",
+      imageAlt: "Deck",
+      seoTitle: "دک اسکیت",
+      seoDescription: "دک گرافیکی & حرفه‌ای",
+      galleryImageAlts: [],
     });
+  });
+
+  it("maps product-specific public SEO and image alt metadata from the Store API extension", () => {
+    const result = mapWooProduct({
+      id: 43,
+      name: "دک حرفه‌ای",
+      images: [{ src: "https://cdn.example/deck.jpg", alt: "متن عمومی تصویر" }],
+      extensions: {
+        "skate-shop-catalog-manager": {
+          image_alt: "دک اسکیت مشکی از نمای بالا",
+          seo_title: "خرید دک اسکیت حرفه‌ای",
+          seo_description: "مشخصات و راهنمای انتخاب دک اسکیت",
+          gallery_image_alts: [
+            { id: 501, alt: "نمای نزدیک سطح دک" },
+            { id: 502, alt: "<strong>نمای زیر دک</strong>" },
+          ],
+        },
+      },
+    });
+
+    expect(result.imageAlt).toBe("دک اسکیت مشکی از نمای بالا");
+    expect(result.seoTitle).toBe("خرید دک اسکیت حرفه‌ای");
+    expect(result.seoDescription).toBe("مشخصات و راهنمای انتخاب دک اسکیت");
+    expect(result.galleryImageAlts).toEqual([
+      { id: 501, alt: "نمای نزدیک سطح دک" },
+      { id: 502, alt: "نمای زیر دک" },
+    ]);
+  });
+
+  it("rejects malformed nested Store API product data with controlled errors", () => {
+    expect(() => mapWooProduct({
+      id: 11,
+      name: "محصول",
+      images: [null],
+    } as never)).toThrow("malformed product images");
+
+    expect(() => mapWooProduct({
+      id: 12,
+      name: "محصول",
+      categories: [{ slug: 42 }],
+    } as never)).toThrow("malformed product categories");
+
+    expect(() => mapWooProduct({
+      id: 13,
+      name: "محصول",
+      extensions: {
+        "skate-shop-catalog-manager": {
+          gallery_image_alts: [null],
+        },
+      },
+    } as never)).toThrow("malformed gallery image alt metadata");
+
+    expect(() => mapWooProduct(null as never)).toThrow("malformed product");
   });
 
   it("uses safe fallbacks when optional media and descriptions are missing", () => {
@@ -26,6 +83,10 @@ describe("mapWooProduct", () => {
     expect(result.image).toBe("/skate-shop-new/IMG_1085.jpeg");
     expect(result.description).toBe("");
     expect(result.category).toBe("uncategorized");
+    expect(result.imageAlt).toBe("");
+    expect(result.seoTitle).toBe("محصول");
+    expect(result.seoDescription).toBe("");
+    expect(result.galleryImageAlts).toEqual([]);
   });
 
   it("does not preserve HTML markup in descriptions", () => {
