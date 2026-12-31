@@ -31,7 +31,7 @@ final class Skate_Shop_Catalog_Manager {
         add_filter('login_redirect', [self::class, 'manager_login_redirect'], 10, 3);
         add_action('admin_init', [self::class, 'restrict_manager_admin']);
         add_filter('admin_bar_menu', [self::class, 'remove_admin_bar_items'], 999);
-            add_action('woocommerce_blocks_loaded', [self::class, 'register_store_api_extension']);
+        add_action('woocommerce_blocks_loaded', [self::class, 'register_store_api_extension']);
     }
 
     /**
@@ -218,6 +218,7 @@ final class Skate_Shop_Catalog_Manager {
         .sscm-gallery{display:flex;gap:8px;flex-wrap:wrap}
         .sscm-gallery figure{margin:0;position:relative}
         .sscm-gallery img{width:76px;height:76px;object-fit:cover;border-radius:8px}
+        .sscm-gallery-alt{display:block;width:180px;max-width:100%;margin-top:6px}
         .sscm-gallery button{display:block;margin-top:4px}
         .sscm-notice{padding:12px;border-radius:8px;background:#f0f6fc;margin:12px 0}
         @media(max-width:600px){.sscm-cards{grid-template-columns:1fr}.sscm-wrap{margin:10px}.sscm-item{align-items:flex-start}.sscm-actions .button{min-height:42px;display:inline-flex;align-items:center}}
@@ -652,7 +653,7 @@ final class Skate_Shop_Catalog_Manager {
             'ID' => $saved_id,
             'post_status' => $status,
         ], true);
-        if (is_wp_error($final_status)) {
+        if (is_wp_error($final_status) || (int) $final_status !== (int) $saved_id) {
             wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
             wp_die('تغییر وضعیت محصول انجام نشد؛ محصول در حالت پیش‌نویس باقی ماند.', 500);
         }
