@@ -103,6 +103,69 @@ function safeImageUrl(images: StoreApiImage[] = []): string {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Validate untrusted Store API JSON before mapping it. TypeScript types do not
+ * validate network responses at runtime, so reject malformed nested structures
+ * with a controlled error instead of allowing property access to throw later.
+ */
+function assertStoreApiProduct(value: unknown): asserts value is StoreApiProduct {
+  if (!isRecord(value) || !Number.isSafeInteger(value.id) || typeof value.name !== "string") {
+    throw new Error("WooCommerce returned a malformed product.");
+  }
+
+  for (const key of ["slug", "description", "short_description"] as const) {
+    if (value[key] !== undefined && value[key] !== null && typeof value[key] !== "string") {
+      throw new Error(`WooCommerce returned an invalid product field: ${key}.`);
+    }
+  }
+
+  if (value.images !== undefined && value.images !== null) {
+    if (!Array.isArray(value.images) || !value.images.every((item) =>
+      isRecord(item) && ["src", "thumbnail", "alt"].every((key) =>
+        item[key] === undefined || item[key] === null || typeof item[key] === "string"),
+    )) {
+      throw new Error("WooCommerce returned malformed product images.");
+    }
+  }
+
+  if (value.categories !== undefined && value.categories !== null) {
+    if (!Array.isArray(value.categories) || !value.categories.every((item) =>
+      isRecord(item) && ["slug", "name"].every((key) =>
+        item[key] === undefined || item[key] === null || typeof item[key] === "string"),
+    )) {
+      throw new Error("WooCommerce returned malformed product categories.");
+    }
+  }
+
+  if (value.extensions !== undefined && value.extensions !== null) {
+    if (!isRecord(value.extensions)) {
+      throw new Error("WooCommerce returned malformed product extensions.");
+    }
+    const extension = value.extensions["skate-shop-catalog-manager"];
+    if (extension !== undefined && extension !== null) {
+      if (!isRecord(extension)) {
+        throw new Error("WooCommerce returned malformed catalog metadata.");
+      }
+      for (const key of ["image_alt", "seo_title", "seo_description"] as const) {
+        if (extension[key] !== undefined && extension[key] !== null && typeof extension[key] !== "string") {
+          throw new Error(`WooCommerce returned invalid catalog metadata: ${key}.`);
+        }
+      }
+      if (extension.gallery_image_alts !== undefined && extension.gallery_image_alts !== null) {
+        if (!Array.isArray(extension.gallery_image_alts) || !extension.gallery_image_alts.every((item) =>
+          isRecord(item) && Number.isSafeInteger(item.id) && typeof item.alt === "string",
+        )) {
+          throw new Error("WooCommerce returned malformed gallery image alt metadata.");
+        }
+      }
+    }
+  }
+}
+
 /** Convert a public WooCommerce Store API product into the existing card model. */
 export function mapWooProduct(product: StoreApiProduct): ShowcaseProduct {
   const description = plainText(product.short_description || product.description || "");
@@ -111,9 +174,9 @@ export function mapWooProduct(product: StoreApiProduct): ShowcaseProduct {
     id: String(product.id),
     name: plainText(product.name),
     nameEn: (product.slug || product.name).replace(/[-_]+/g, " ").toLocaleUpperCase("en"),
-    category: mapCategory(product.categories),
+    category: mapCategory(product.categories || []),
     description,
-    image: safeImageUrl(product.images),
+    image: safeImageUrl(product.images || []),
     imageAlt: plainText(
       product.extensions?.["skate-shop-catalog-manager"]?.image_alt
         || product.images?.find((item) => item.src)?.alt
