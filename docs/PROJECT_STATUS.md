@@ -115,3 +115,13 @@ All existing product information and images were declared sample content by the 
 - Confirmed no robots.txt or XML sitemap exists in the showcase branch; do not generate an indexable sitemap until canonical domain and real indexable URLs are ready.
 - Market geography, language scope, canonical domain, verified business details, and actual catalogue inventory remain decisions required before final keyword mapping and local SEO.
 - No public indexation settings or current website behavior were changed in this SEO planning phase.
+
+
+### SEO research update (2026-12-31)
+
+- Owner confirmed nationwide Iran as the target market and Persian as the only site language.
+- Added first-pass qualitative keyword clusters and intent-to-page mapping to docs/SEO_STRATEGY.md.
+- Reviewed public competitor structures: Desire (direct specialist); SFLY (broader skate specialist with skateboard products); Skate Bazar and Skate Iran Ski (broader/indirect competitors).
+- No search-volume, CPC, difficulty, traffic, ranking, or sales metrics are claimed; these require separate measurement/data.
+- Strategy prioritizes skateboard-specific intent and avoids conflating it with inline/roller-skate searches.
+- SEO research remains documentation-only. noindex remains enabled; no sitemap, live metadata, public behavior, or deployment settings were changed.
