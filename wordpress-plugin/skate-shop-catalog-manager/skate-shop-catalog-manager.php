@@ -180,6 +180,7 @@ final class Skate_Shop_Catalog_Manager {
         $search = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
         $status_filter = isset($_GET['state']) ? sanitize_key($_GET['state']) : 'all';
         $category_filter = isset($_GET['product_cat']) ? absint($_GET['product_cat']) : 0;
+        $current_page = isset($_GET['sscm_page']) ? max(1, absint($_GET['sscm_page'])) : 1;
 
         echo '<div class="wrap sscm-wrap">';
         echo '<div class="sscm-header"><div><h1>مدیریت کاتالوگ</h1><p>مدیریت محصولات و تصاویر؛ بدون سفارش، پرداخت یا فروش آنلاین.</p></div><a class="button button-primary button-hero" href="' . esc_url(self::page_url(['action' => 'new'])) . '">افزودن محصول</a></div>';
@@ -202,7 +203,8 @@ final class Skate_Shop_Catalog_Manager {
         $args = [
             'post_type' => 'product',
             'post_status' => ['publish', 'draft', 'pending', 'private', self::ARCHIVED_STATUS'],
-            'posts_per_page' => 50,
+            'posts_per_page' => 30,
+            'paged' => $current_page,
             'orderby' => 'modified',
             'order' => 'DESC',
             's' => $search,
@@ -269,6 +271,20 @@ final class Skate_Shop_Catalog_Manager {
             echo '<div class="sscm-panel">محصولی با این مشخصات پیدا نشد.</div>';
         }
         echo '</div>';
+        if ($query->max_num_pages > 1) {
+            $pagination = paginate_links([
+                'base' => add_query_arg('sscm_page', '%#%', self::page_url([
+                    's' => $search,
+                    'state' => $status_filter,
+                    'product_cat' => $category_filter,
+                ])),
+                'format' => '',
+                'current' => $current_page,
+                'total' => (int) $query->max_num_pages,
+                'type' => 'list',
+            ]);
+            if ($pagination) echo '<nav class="sscm-pagination" aria-label="صفحه‌بندی محصولات">' . wp_kses_post($pagination) . '</nav>';
+        }
     }
 
     private static function render_editor(int $product_id): void {
@@ -389,8 +405,19 @@ final class Skate_Shop_Catalog_Manager {
         if ($status === 'publish' && (!$featured_id || !$image_alt)) {
             wp_die('برای انتشار، تصویر اصلی و متن جایگزین آن الزامی است.', 400);
         }
-        if ($featured_id && (!wp_attachment_is_image($featured_id) || !current_user_can('upload_files'))) {
-            wp_die('تصویر انتخاب‌شده معتبر نیست.', 400);
+        if ($featured_id && (!wp_attachment_is_image($featured_id) || !current_user_can('edit_post', $featured_id))) {
+            wp_die('اجازه استفاده از تصویر اصلی انتخاب‌شده را ندارید یا فایل تصویر معتبر نیست.', 403);
+        }
+
+        $gallery_raw = isset($_POST['gallery_ids']) ? sanitize_text_field(wp_unslash($_POST['gallery_ids'])) : '';
+        $gallery_ids = $gallery_raw === '' ? [] : array_values(array_unique(array_filter(array_map('absint', explode(',', $gallery_raw)))));
+        foreach ($gallery_ids as $attachment_id) {
+            if (!wp_attachment_is_image($attachment_id) || !current_user_can('edit_post', $attachment_id)) {
+                wp_die('یکی از تصاویر گالری معتبر نیست یا اجازه استفاده از آن را ندارید.', 403);
+            }
+        }
+        if ($featured_id && in_array($featured_id, $gallery_ids, true)) {
+            $gallery_ids = array_values(array_diff($gallery_ids, [$featured_id]));
         }
 
         $post_data = [
@@ -408,14 +435,13 @@ final class Skate_Shop_Catalog_Manager {
         wp_set_object_terms($saved_id, $category_ids, 'product_cat');
         if ($featured_id) {
             set_post_thumbnail($saved_id, $featured_id);
-            update_post_meta($featured_id, '_wp_attachment_image_alt', $image_alt);
+            // Keep the product-specific alt text in product meta; do not overwrite
+            // the shared attachment alt text, which may be used by other products.
         } else {
             delete_post_thumbnail($saved_id);
         }
 
-        $gallery = isset($_POST['gallery_ids']) ? array_values(array_unique(array_filter(array_map('absint', explode(',', sanitize_text_field(wp_unslash($_POST['gallery_ids']))))))) : [];
-        $gallery = array_filter($gallery, 'wp_attachment_is_image');
-        update_post_meta($saved_id, '_product_image_gallery', implode(',', $gallery));
+        update_post_meta($saved_id, '_product_image_gallery', implode(',', $gallery_ids));
         $wc_product = wc_get_product($saved_id);
         if ($wc_product) {
             $attributes = [];
