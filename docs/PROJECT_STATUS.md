@@ -1,6 +1,6 @@
 # Project Status and Decisions
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## Product decision
 
@@ -52,43 +52,25 @@ All existing product information and images were declared sample content by the 
 
 - Repository: `Mohamad-haghi/skate-shop-new`
 - Repository visibility remains public by owner decision.
-- The current work is isolated on branch `showcase-v1`.
+- Current work is isolated on `showcase-v1` and the new `admin-catalog-integration` branch.
 - No domain or paid hosting is being purchased in this phase.
-- GitHub reports Pages as enabled for this repository. The existing `main` branch workflow `.github/workflows/build.yml` can deploy from `react-migration` or manual dispatch; this showcase work has not triggered or modified that deployment workflow. The new showcase CI is build-only.
 - Do not change repository visibility or deployment settings without a separate explicit instruction.
-
-## Release checklist
-
-- [ ] Replace sample product names, copy, and images with approved real content
-- [ ] Confirm business name, contact number, social accounts, and contact channels
-- [ ] Verify all product images and descriptions
-- [ ] Review mobile and desktop layouts
-- [ ] Run production build and resolve warnings/errors
-- [ ] Test navigation, filters, search, modal behavior, and image loading
-- [ ] Confirm SEO metadata and remove noindex only at the owner's launch decision
-- [ ] Before public business launch, make repository private if the owner still wants that policy
-- [ ] Select hosting/domain and verify deployment path/base URL
-- [ ] Keep commerce disabled unless the future commerce checklist is completed
 
 ## Technical hardening progress
 
 - Added TypeScript compiler and React type definitions.
 - Added strict TypeScript configuration in `tsconfig.json`.
-- Showcase CI runs TypeScript validation before the production build.
-- Added keyboard focus containment, Escape-to-close behavior, focus restoration, and background scroll locking for the mobile navigation and product dialog; the mobile navigation is exposed as a modal dialog to assistive technology. Reduced-motion preferences are respected by both Motion animations and CSS transitions.
-- Verified that all 14 referenced showcase image files exist in `public/`; a standalone Node.js check now validates every image path referenced by the showcase on each CI run.
-- Visual review and temporary preview deployment are intentionally deferred until the owner completes the technical phase and requests visual review.
-- Automated unit coverage includes category filtering, Persian and English search, Arabic/Persian character normalization, zero-width non-joiner spacing, combined filters, and showcase-only release flags (9 unit tests total). A separate CI script verifies all referenced showcase image assets exist.
-- CI runs a dependency vulnerability audit, unit tests, TypeScript validation, and production build using the committed lockfile.
-- An initial dependency audit identified vulnerable Vite/Vitest and transitive packages. Vite, Vitest, and `tar` were updated/pinned; the committed dependency graph passed `npm audit --audit-level=low` with zero reported vulnerabilities at the last successful CI run.
-- A committed npm lockfile is present; CI uses `npm ci` with npm caching for reproducible installs.
-- Dependabot is configured to check npm dependencies and GitHub Actions weekly and open a limited number of update pull requests.
-- Browser-level interaction testing has not yet been added; no browser-test result is claimed. The standalone asset check avoids adding Node type dependencies to the TypeScript application. It remains a technical follow-up before owner-led visual review.
+- Showcase CI validates TypeScript, runs unit tests, audits dependencies, checks referenced image assets, and builds the production bundle.
+- Added keyboard focus containment, Escape-to-close behavior, focus restoration, and background scroll locking for the mobile navigation and product dialog; reduced-motion preferences are respected.
+- Automated unit coverage includes catalogue filtering, Persian and English search, Arabic/Persian character normalization, combined filters, and showcase-only release flags.
+- A committed npm lockfile and Dependabot configuration support reproducible installs and dependency update monitoring.
+- Browser-level interaction testing has not yet been added; no browser-test result is claimed.
+- Visual review and temporary preview deployment remain deferred until the owner requests them.
 
 ## Admin management direction
 
 - Decision: retain the React showcase frontend and use a dedicated WordPress + WooCommerce backend for mobile-friendly product administration.
-- The backend is not yet created or connected. WordPress site discovery on 2026-12-31 did not show a Skate Shop site; connected WordPress installations belong to other projects and must not be reused.
+- The backend is not yet created or connected. Existing connected WordPress installations belong to other projects and must not be reused.
 - Planned product sync uses WooCommerce's public read-only Store API. Privileged credentials must never be embedded in the React frontend or public repository.
 - Keep catalog-only behavior: no cart, checkout, orders, payments, customer accounts, public prices, or public stock claims unless separately approved.
 - A dedicated PHP/WordPress host and database are required; do not purchase or provision hosting/domain without explicit owner approval.
@@ -96,16 +78,18 @@ All existing product information and images were declared sample content by the 
 
 ### Hosting assessment (2026-12-31)
 
-- WordPress.com Free cannot install plugins, so it cannot host the required WooCommerce backend on that plan; its free media storage is 1 GB.
-- Render Free is unsuitable for a persistent WordPress store: free web services spin down, local files are ephemeral, and free Postgres expires after 30 days.
+- WordPress.com Free cannot install plugins, so it cannot host the required WooCommerce backend on that plan.
+- Render Free is unsuitable for a persistent WordPress store because its free web services spin down and local files are ephemeral.
 - No backend hosting has been provisioned. Do not reuse another project's hosting or purchase a new plan without explicit owner approval.
 - Details and official references: [HOSTING_ASSESSMENT.md](HOSTING_ASSESSMENT.md).
 
-
-## WooCommerce catalog adapter preparation (2026-12-31)
+## WooCommerce catalog adapter preparation
 
 - Added `src/data/woocommerce.ts`: typed mapping from the public WooCommerce Store API product response into the existing React showcase product model.
-- Added `src/data/woocommerce.test.ts`: unit tests for field/category mapping, missing fields, plain-text descriptions, HTTPS-only URL validation, public endpoint use, and error responses.
-- Added `docs/WOOCOMMERCE_CATALOG_ADAPTER.md`: API contract, category slug requirements, limitations, and next integration steps.
-- The adapter is intentionally not wired into the live showcase yet. The current sample catalog and public behavior remain unchanged until a dedicated backend exists and can be integration-tested.
+- Added `src/data/woocommerce.test.ts`: tests for field/category mapping, missing fields, plain-text descriptions, HTTPS-only image validation, public endpoint use, pagination, and API errors.
+- Adapter pagination now follows `X-WP-TotalPages` and requests batches of 100, with a hard limit to prevent unbounded requests.
+- Unknown category slugs map to `uncategorized` rather than being incorrectly shown as accessories.
+- External product images must use HTTPS; invalid or insecure image URLs use the temporary local fallback.
+- The adapter remains intentionally unwired into the live showcase. The sample catalog and public behavior remain unchanged until a dedicated backend exists and integration testing is possible.
 - No WordPress site, hosting, domain, credentials, or paid service was created or purchased.
+- The exact API contract and limitations are documented in [WOOCOMMERCE_CATALOG_ADAPTER.md](WOOCOMMERCE_CATALOG_ADAPTER.md).
