@@ -213,3 +213,11 @@ All existing product information and images were declared sample content by the 
 - The role is reconciled against an explicit capability allowlist. Existing role records are updated after plugin upgrades, and capabilities outside the allowlist are removed to prevent stale or accidentally added privileges.
 - The allowlist remains limited to read, media upload, product edit/publish, and product category management capabilities. No delete, settings, users, plugins, themes, orders, customers, or payment capabilities are granted.
 - Code commit: `a28905d41897a43f927b78507752ec014cf54a76`. Runtime capability tests still require the isolated WordPress + WooCommerce environment.
+
+
+### Shared media library browsing (2026-12-31)
+
+- Added an `ajax_query_attachments_args` filter for catalog managers with `upload_files` to remove WordPress's author-only media query restriction. This lets the manager browse existing shared-library attachments without granting broad `edit_others_posts` or attachment edit/delete capabilities.
+- The media picker remains a selection interface; the product save handler independently validates each selected attachment as an existing, non-trashed image. Product-specific alt text remains stored on the product, not the shared attachment.
+- Runtime verification is still required for the exact WordPress core media AJAX behavior and the iPhone media picker.
+- Code commit: `d6d8bc832960dad053e84da64596d2bcceec7ba6`.
