@@ -52,6 +52,8 @@ const CATEGORY_BY_SLUG: Record<string, string> = {
 };
 
 const FALLBACK_IMAGE = "/skate-shop-new/IMG_1085.jpeg";
+const PAGE_SIZE = 100;
+const MAX_PAGES = 100;
 
 function plainText(value: string): string {
   return value
@@ -73,14 +75,24 @@ function mapCategory(categories: StoreApiCategory[] = []): string {
     const slug = category.slug?.toLocaleLowerCase("en");
     if (slug && CATEGORY_BY_SLUG[slug]) return CATEGORY_BY_SLUG[slug];
   }
-  return "accessories";
+  // Unknown categories must not be silently mislabelled as accessories.
+  return "uncategorized";
+}
+
+function safeImageUrl(images: StoreApiImage[] = []): string {
+  const candidate = images.find((item) => item.src)?.src
+    ?? images.find((item) => item.thumbnail)?.thumbnail;
+  if (!candidate) return FALLBACK_IMAGE;
+
+  try {
+    return new URL(candidate).protocol === "https:" ? candidate : FALLBACK_IMAGE;
+  } catch {
+    return FALLBACK_IMAGE;
+  }
 }
 
 /** Convert a public WooCommerce Store API product into the existing card model. */
 export function mapWooProduct(product: StoreApiProduct): ShowcaseProduct {
-  const image = product.images?.find((item) => item.src)?.src
-    ?? product.images?.find((item) => item.thumbnail)?.thumbnail
-    ?? FALLBACK_IMAGE;
   const description = plainText(product.short_description || product.description || "");
 
   return {
@@ -89,13 +101,14 @@ export function mapWooProduct(product: StoreApiProduct): ShowcaseProduct {
     nameEn: (product.slug || product.name).replace(/[-_]+/g, " ").toLocaleUpperCase("en"),
     category: mapCategory(product.categories),
     description,
-    image,
+    image: safeImageUrl(product.images),
   };
 }
 
 /**
- * Fetch published products from WooCommerce's public Store API.
+ * Fetch all published products from WooCommerce's public Store API.
  * Pass the site origin, e.g. https://shop.example, not a privileged REST URL.
+ * The Store API caps page size at 100; page through larger catalogues.
  */
 export async function fetchWooProducts(
   siteUrl: string,
@@ -106,20 +119,43 @@ export async function fetchWooProducts(
     throw new Error("WooCommerce catalog URL must use HTTPS.");
   }
 
-  const endpoint = `${origin}/wp-json/wc/store/v1/products?per_page=100`;
-  const response = await fetcher(endpoint, {
-    method: "GET",
-    headers: { Accept: "application/json" },
-  });
+  const products: ShowcaseProduct[] = [];
+  let totalPages: number | undefined;
 
-  if (!response.ok) {
-    throw new Error(`WooCommerce catalog request failed (${response.status}).`);
+  for (let page = 1; page <= (totalPages ?? MAX_PAGES); page += 1) {
+    const endpoint = \`\${origin}/wp-json/wc/store/v1/products?page=\${page}&per_page=\${PAGE_SIZE}\`;
+    const response = await fetcher(endpoint, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
+
+    if (!response.ok) {
+      throw new Error(\`WooCommerce catalog request failed (\${response.status}).\`);
+    }
+
+    const payload: unknown = await response.json();
+    if (!Array.isArray(payload)) {
+      throw new Error("WooCommerce returned an unexpected catalog response.");
+    }
+
+    const batch = payload as StoreApiProduct[];
+    products.push(...batch.map(mapWooProduct));
+
+    const headerPages = response.headers?.get("X-WP-TotalPages");
+    if (headerPages && /^\d+$/.test(headerPages)) {
+      totalPages = Number(headerPages);
+      if (totalPages > MAX_PAGES) {
+        throw new Error(\`WooCommerce catalog exceeds the safe limit of \${MAX_PAGES * PAGE_SIZE} products.\`);
+      }
+    } else if (batch.length < PAGE_SIZE) {
+      break;
+    }
+
+    if (totalPages !== undefined && page >= totalPages) break;
+    if (page === MAX_PAGES && totalPages === undefined && batch.length === PAGE_SIZE) {
+      throw new Error("WooCommerce catalog pagination limit reached; configure pagination headers or reduce the catalogue size.");
+    }
   }
 
-  const payload: unknown = await response.json();
-  if (!Array.isArray(payload)) {
-    throw new Error("WooCommerce returned an unexpected catalog response.");
-  }
-
-  return (payload as StoreApiProduct[]).map(mapWooProduct);
+  return products;
 }
