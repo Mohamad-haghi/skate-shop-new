@@ -149,14 +149,14 @@ export async function fetchWooProducts(
   let totalPages: number | undefined;
 
   for (let page = 1; page <= (totalPages ?? MAX_PAGES); page += 1) {
-    const endpoint = \`\${origin}/wp-json/wc/store/v1/products?page=\${page}&per_page=\${PAGE_SIZE}\`;
+    const endpoint = `${origin}/wp-json/wc/store/v1/products?page=${page}&per_page=${PAGE_SIZE}`;
     const response = await fetcher(endpoint, {
       method: "GET",
       headers: { Accept: "application/json" },
     });
 
     if (!response.ok) {
-      throw new Error(\`WooCommerce catalog request failed (\${response.status}).\`);
+      throw new Error(`WooCommerce catalog request failed (${response.status}).`);
     }
 
     const payload: unknown = await response.json();
@@ -171,7 +171,7 @@ export async function fetchWooProducts(
     if (headerPages && /^\d+$/.test(headerPages)) {
       totalPages = Number(headerPages);
       if (totalPages > MAX_PAGES) {
-        throw new Error(\`WooCommerce catalog exceeds the safe limit of \${MAX_PAGES * PAGE_SIZE} products.\`);
+        throw new Error(`WooCommerce catalog exceeds the safe limit of ${MAX_PAGES * PAGE_SIZE} products.`);
       }
     } else if (batch.length < PAGE_SIZE) {
       break;
