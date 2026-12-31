@@ -79,30 +79,32 @@ final class Skate_Shop_Catalog_Manager {
 
     public static function store_api_product_schema(): array {
         return [
-            'seo_title' => [
-                'description' => 'Public product SEO title.',
-                'type' => 'string',
-                'readonly' => true,
-            ],
-            'seo_description' => [
-                'description' => 'Public product SEO description.',
-                'type' => 'string',
-                'readonly' => true,
-            ],
-            'image_alt' => [
-                'description' => 'Product-specific alternative text for the primary image.',
-                'type' => 'string',
-                'readonly' => true,
-            ],
-            'gallery_image_alts' => [
-                'description' => 'Product-specific alternative text for each gallery image.',
-                'type' => 'array',
-                'readonly' => true,
-                'items' => [
-                    'type' => 'object',
-                    'properties' => [
-                        'id' => ['type' => 'integer'],
-                        'alt' => ['type' => 'string'],
+            'properties' => [
+                'seo_title' => [
+                    'description' => 'Public product SEO title.',
+                    'type' => 'string',
+                    'readonly' => true,
+                ],
+                'seo_description' => [
+                    'description' => 'Public product SEO description.',
+                    'type' => 'string',
+                    'readonly' => true,
+                ],
+                'image_alt' => [
+                    'description' => 'Product-specific alternative text for the primary image.',
+                    'type' => 'string',
+                    'readonly' => true,
+                ],
+                'gallery_image_alts' => [
+                    'description' => 'Product-specific alternative text for each gallery image.',
+                    'type' => 'array',
+                    'readonly' => true,
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'alt' => ['type' => 'string'],
+                        ],
                     ],
                 ],
             ],
