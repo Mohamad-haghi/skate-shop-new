@@ -237,3 +237,12 @@ All existing product information and images were declared sample content by the 
 - For adapter and frontend TypeScript changes, the workflow installs the committed npm lockfile, runs `tsc --noEmit`, executes Vitest, and builds the showcase using Node.js 22.
 - Workflow commit: `bea82bbdca11f489ad4912c3fa78aa046a64ebc6`.
 - The workflow has been added but its first run has not yet been verified. No test or build success is claimed until GitHub Actions reports completion.
+
+
+### Catalog adapter CI result (2026-12-31)
+
+- The first run of the new workflow exposed invalid escaped template-literal delimiters in `src/data/woocommerce.ts`; the TypeScript check correctly failed before tests/build ran.
+- Corrected the endpoint and error-message template literals in code commit `99f8ce7e22f05cab55356a2c09bbef6c4231fe04`.
+- Pull-request validation run `53017650392` completed successfully: locked dependency installation, `tsc --noEmit`, all Vitest unit tests, and Vite production build passed.
+- PHP lint also passed on the same PR head in run `53017650424`.
+- These checks validate the React adapter and source syntax. They do not substitute for a live WordPress/WooCommerce integration or browser/mobile runtime test.
