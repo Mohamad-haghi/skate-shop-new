@@ -256,3 +256,11 @@ All existing product information and images were declared sample content by the 
 - The first validation run exposed a missed call-site insertion: TypeScript passed, but one new test caught that the validator was not invoked by `mapWooProduct`. Added the invocation and reran CI.
 - Final PR validation on commit `b3e201b31241ecc5bf5b0de58751a059f91d9f4d`: run `53020926717` passed TypeScript, all Vitest tests, and production build; PHP lint run `53020926689` passed.
 - This remains source-level validation. No live Store API, WordPress/WooCommerce runtime, role/nonce boundary, failure-injection, or iPhone browser test has been performed. PR #5 remains draft and unmerged.
+
+
+### Defensive admin-rendering review (2026-12-31)
+
+- Hardened the catalog manager's category dropdown rendering against a `WP_Error` returned by `get_terms()`, avoiding invalid iteration during a taxonomy/database error.
+- Hardened the editor against malformed stored gallery metadata: non-string gallery values now fall back to an empty gallery, and non-scalar stored per-image alt values are ignored rather than cast.
+- PHP 8.2 syntax lint passed for commit `dffdd76b200d04cf046874355ba7acd61fce3c11`, GitHub Actions run `53021846261`.
+- This change is defensive source hardening only. It does not establish runtime behavior under WordPress database/taxonomy failures or mobile media-picker compatibility.
