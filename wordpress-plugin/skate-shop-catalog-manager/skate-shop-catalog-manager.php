@@ -159,6 +159,30 @@ final class Skate_Shop_Catalog_Manager {
     }
 
     /**
+     * Reject malformed array/object values for fields that must be scalar.
+     */
+    private static function validate_scalar_post_fields(array $keys): void {
+        foreach ($keys as $key) {
+            if (isset($_POST[$key]) && !is_string($_POST[$key]) && !is_numeric($_POST[$key])) {
+                wp_die('ساختار یکی از فیلدهای ارسالی معتبر نیست.', 400);
+            }
+        }
+    }
+
+    /**
+     * Keep a partially updated product non-public and verify the fallback.
+     */
+    private static function force_draft(int $product_id): void {
+        $result = wp_update_post([
+            'ID' => $product_id,
+            'post_status' => 'draft',
+        ], true);
+        if (is_wp_error($result) || (int) $result !== $product_id || get_post_status($product_id) !== 'draft') {
+            wp_die('خطای بحرانی: بازگرداندن محصول به پیش‌نویس تأیید نشد. مدیر سایت باید وضعیت محصول را فوراً بررسی کند.', 500);
+        }
+    }
+
+    /**
      * Catalog managers may select existing image attachments from the shared
      * media library, but this does not grant permission to edit attachment data.
      */
@@ -494,6 +518,21 @@ final class Skate_Shop_Catalog_Manager {
         }
         if (!class_exists('WooCommerce')) wp_die('WooCommerce فعال نیست.', 400);
 
+        self::validate_scalar_post_fields([
+            'sscm_product_id', 'post_title', 'featured_image_id', 'image_alt',
+            'post_status', 'sku', 'gallery_ids', 'gallery_alt_json',
+            'post_name', 'post_excerpt', 'post_content', 'product_attributes',
+            'seo_title', 'seo_description',
+        ]);
+        if (isset($_POST['product_cat'])) {
+            if (!is_array($_POST['product_cat'])) wp_die('ساختار دسته‌بندی معتبر نیست.', 400);
+            foreach ($_POST['product_cat'] as $term_value) {
+                if (!is_string($term_value) && !is_numeric($term_value)) {
+                    wp_die('شناسه دسته‌بندی معتبر نیست.', 400);
+                }
+            }
+        }
+
         $id = isset($_POST['sscm_product_id']) ? absint($_POST['sscm_product_id']) : 0;
         if ($id && (!current_user_can('edit_post', $id) || get_post_type($id) !== 'product')) wp_die('اجازه ویرایش این محصول را ندارید.', 403);
         if (!$id && !current_user_can('edit_products')) wp_die('اجازه ساخت محصول را ندارید.', 403);
@@ -546,6 +585,9 @@ final class Skate_Shop_Catalog_Manager {
         $gallery_alt_map = [];
         foreach ($gallery_ids as $attachment_id) {
             $raw_alt = isset($raw_gallery_alts[(string) $attachment_id]) ? $raw_gallery_alts[(string) $attachment_id] : '';
+            if (!is_string($raw_alt) && !is_numeric($raw_alt)) {
+                wp_die('متن جایگزین یکی از تصاویر گالری معتبر نیست.', 400);
+            }
             $gallery_alt_map[$attachment_id] = sanitize_text_field((string) $raw_alt);
             if ($status === 'publish' && $gallery_alt_map[$attachment_id] === '') {
                 wp_die('برای انتشار، متن جایگزین تمام تصاویر گالری الزامی است.', 400);
@@ -568,7 +610,7 @@ final class Skate_Shop_Catalog_Manager {
 
         $assigned_terms = wp_set_object_terms($saved_id, $category_ids, 'product_cat');
         if (is_wp_error($assigned_terms)) {
-            wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
+            self::force_draft((int) $saved_id);
             wp_die(esc_html($assigned_terms->get_error_message()), 400);
         }
         $stored_terms = wp_get_object_terms($saved_id, 'product_cat', ['fields' => 'ids']);
@@ -626,6 +668,12 @@ final class Skate_Shop_Catalog_Manager {
             }
             $wc_product->set_attributes($attributes);
 
+            // Keep the exact expected attribute values for a post-save read-back.
+            $expected_attributes = [];
+            foreach ($attributes as $attribute) {
+                $expected_attributes[$attribute->get_name()] = array_values(array_map('strval', $attribute->get_options()));
+            }
+
             // Use WooCommerce CRUD for SKU writes so lookup data stays synchronized.
             $sku = isset($_POST['sku']) ? sanitize_text_field(wp_unslash($_POST['sku'])) : '';
             $wc_product->set_sku($sku);
@@ -634,6 +682,15 @@ final class Skate_Shop_Catalog_Manager {
             $verified_product = wc_get_product($saved_id);
             if (!$verified_product || (string) $verified_product->get_sku() !== $sku) {
                 throw new RuntimeException('WooCommerce product data did not persist.');
+            }
+            $verified_attributes = [];
+            foreach ($verified_product->get_attributes() as $verified_attribute) {
+                if ($verified_attribute instanceof WC_Product_Attribute && !$verified_attribute->is_taxonomy()) {
+                    $verified_attributes[$verified_attribute->get_name()] = array_values(array_map('strval', $verified_attribute->get_options()));
+                }
+            }
+            if ($verified_attributes !== $expected_attributes) {
+                throw new RuntimeException('WooCommerce product attributes did not persist.');
             }
         } catch (Throwable $error) {
             wp_update_post(['ID' => $saved_id, 'post_status' => 'draft']);
