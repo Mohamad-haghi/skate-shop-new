@@ -118,3 +118,7 @@ All existing product information and images were declared sample content by the 
 - Added `.github/workflows/php-plugin-lint.yml` to run PHP syntax lint for plugin PHP files on relevant pushes and pull requests. A workflow file is configured; no completed run result is claimed yet.
 - Latest source hardening: product list now paginates at 30 items per page; featured/gallery attachment IDs are checked as images and against the catalog image-use policy; the manager can select shared-library images without receiving permission to edit attachment records; product-specific primary-image alt text no longer overwrites the shared attachment alt field.
 - The new commits are on `admin-panel-plugin`; PR #5 remains draft and unmerged. GitHub returned no workflow runs for the latest commits, so PHP lint remains unverified.
+
+- Follow-up static review: fixed the gallery script dependency order by attaching the inline script after `jquery-ui-sortable` loads. This addresses a likely runtime ordering issue in drag-sort initialization; it remains unverified in a live WordPress browser.
+- Clarified that archive is available but product trash/restore or permanent deletion controls are not implemented. No destructive delete operation was added.
+- Checked GitHub Actions runs for the latest plugin commit; no runs were returned, so PHP syntax validation is still pending.
